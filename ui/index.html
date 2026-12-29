@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview ZL Overlay (pagina)</title>
+<style>
+  :root { --bg:#0a0f18; --panel:#0e1620; --surface:#121c29; --field:#0b131c; --border:#263548; --line:#1d2a3b; --ink:#e8f1f7; --muted:#8ea0b3; --accent:#3ee6a6; --accent2:#7dfbd0; --radius:14px; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; font-family:"Segoe UI",system-ui,sans-serif; color:var(--ink);
+    background:radial-gradient(1000px 600px at 80% -10%,rgba(62,230,166,.12),transparent 60%),#05080d; }
+  .window { position:relative; width:1100px; max-width:100%; height:680px; background:var(--bg); border:1px solid var(--border); border-radius:12px; box-shadow:0 24px 70px rgba(0,0,0,.6); display:flex; flex-direction:column; overflow:hidden; }
+  .titlebar { display:flex; align-items:center; height:32px; padding:0 14px; background:#0b1119; font-size:12px; color:var(--muted); border-bottom:1px solid var(--border); flex:none; }
+  .titlebar .win { margin-left:auto; letter-spacing:14px; }
+  .header { display:flex; align-items:center; gap:14px; height:66px; padding:0 22px; background:var(--panel); border-bottom:1px solid var(--line); flex:none; }
+  .header img { height:40px; border-radius:10px; }
+  .header b { font-size:22px; font-weight:700; letter-spacing:.3px; }
+  .header b span { color:var(--accent); }
+  .body { display:grid; grid-template-columns:200px 1fr 1fr; flex:1; min-height:0; }
+  nav { padding:16px 12px; background:#0c141e; border-right:1px solid var(--line); display:flex; flex-direction:column; gap:6px; }
+  nav button { display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:11px 14px; font:inherit; font-size:14px; color:var(--muted); background:transparent; border:0; border-radius:10px; cursor:pointer; transition:.15s; }
+  nav button i { width:8px; height:8px; border-radius:50%; background:#334458; }
+  nav button:hover { background:#142033; color:var(--ink); }
+  nav button.on { background:linear-gradient(90deg,rgba(62,230,166,.22),rgba(62,230,166,.05)); color:var(--accent); font-weight:600; box-shadow:inset 3px 0 0 var(--accent); }
+  nav button.on i { background:var(--accent); box-shadow:0 0 10px var(--accent); }
+  .pane { overflow-y:auto; padding:18px 20px; min-height:0; }
+  .pane::-webkit-scrollbar { width:10px; }
+  .pane::-webkit-scrollbar-track { background:transparent; }
+  .pane::-webkit-scrollbar-thumb { background:#25435a; border-radius:10px; border:2px solid var(--bg); }
+  .pane::-webkit-scrollbar-thumb:hover { background:var(--accent); }
+  .pane h3 { margin:0 0 14px; font-size:20px; font-weight:700; }
+  .page { display:none; }
+  .page.on { display:block; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; margin-bottom:12px; }
+  .card h4 { margin:0 0 10px; font-size:11px; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; color:var(--accent); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px 16px; }
+  .cb { display:flex; align-items:center; gap:10px; font-size:13px; color:#d4dfe8; padding:3px 0; cursor:pointer; user-select:none; }
+  .cb i { width:17px; height:17px; border-radius:6px; border:1.5px solid #3c5268; background:var(--field); flex:none; transition:.15s; }
+  .cb i.on { background:linear-gradient(135deg,var(--accent),var(--accent2)); border-color:transparent; box-shadow:0 0 10px rgba(62,230,166,.4); }
+  .label { font-size:13px; color:#c9d6e0; margin:10px 0 6px; }
+  .label:first-child { margin-top:0; }
+  .select { display:flex; align-items:center; justify-content:space-between; height:40px; padding:0 14px; background:var(--field); border:1px solid #2d4056; border-radius:10px; font-size:13px; color:#fff; cursor:pointer; user-select:none; }
+  .select::after { content:""; width:8px; height:8px; border-right:2px solid var(--accent); border-bottom:2px solid var(--accent); transform:translateY(-3px) rotate(45deg); transition:.15s; }
+  .select.open { border-color:var(--accent); box-shadow:0 0 0 3px rgba(62,230,166,.15); }
+  .select.open::after { transform:translateY(2px) rotate(225deg); }
+  .menu { display:none; margin-top:6px; background:#0f1a26; border:1px solid #2d4056; border-radius:12px; padding:6px; box-shadow:0 12px 30px rgba(0,0,0,.45); }
+  .menu.open { display:block; }
+  .menu div { padding:9px 12px; border-radius:8px; font-size:13px; color:#d4dfe8; cursor:pointer; }
+  .menu div:hover { background:#152538; }
+  .menu div.sel { background:rgba(62,230,166,.14); color:var(--accent); font-weight:600; }
+  .field { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 0; font-size:13px; color:#d4dfe8; }
+  .step { display:inline-flex; align-items:center; background:var(--field); border:1px solid #2d4056; border-radius:10px; overflow:hidden; }
+  .step button { width:34px; height:34px; border:0; background:transparent; color:var(--accent); font-size:18px; cursor:pointer; }
+  .step button:hover { background:#152538; }
+  .step span { min-width:64px; text-align:center; font-size:14px; font-weight:600; color:#fff; }
+  .hot { display:inline-flex; align-items:center; height:40px; padding:0 14px; background:var(--field); border:1px solid #2d4056; border-radius:10px; font-family:Consolas,monospace; font-size:13px; color:#fff; cursor:pointer; min-width:160px; outline:none; }
+  .hot.rec { border-color:var(--accent); box-shadow:0 0 0 3px rgba(62,230,166,.15); color:var(--accent); }
+  .hint { color:var(--muted); font-size:12px; line-height:1.5; margin:6px 0 4px; }
+  .filebox { display:flex; align-items:center; gap:12px; margin-top:6px; padding:10px; background:var(--field); border:1px dashed #2d4056; border-radius:12px; cursor:pointer; transition:.15s; }
+  .filebox:hover { border-color:var(--accent); background:#0f1a26; }
+  .filebox input { display:none; }
+  .filebox .fbtn { height:36px; padding:0 16px; display:inline-flex; align-items:center; border-radius:999px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#06110d; font-size:13px; font-weight:700; flex:none; }
+  .filebox .fname { font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .swatches { display:flex; gap:10px; margin-top:8px; flex-wrap:wrap; }
+  .sw { width:28px; height:28px; border-radius:50%; border:2px solid rgba(255,255,255,.15); cursor:pointer; padding:0; transition:.15s; }
+  .sw:hover { transform:scale(1.08); }
+  .sw.on { box-shadow:0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+  #winList .cb { padding:8px 10px; border-radius:10px; }
+  #winList .cb:hover { background:#152538; }
+  #winList .cb i { display:none; }
+  #winList .cb::after { content:"+ Adicionar"; margin-left:auto; color:var(--accent); font-size:12px; font-weight:600; }
+  .theme { padding:12px; border-radius:12px; background:var(--field); border:1px solid #223246; cursor:pointer; transition:.15s; }
+  .theme:hover { border-color:#3c5268; }
+  .theme.on { border-color:var(--accent); box-shadow:0 0 0 2px rgba(62,230,166,.2); }
+  .theme b { display:block; font-size:13px; margin-bottom:8px; }
+  .theme .dots span { display:inline-block; width:14px; height:14px; border-radius:50%; margin-right:4px; border:1px solid rgba(255,255,255,.15); }
+  .navstartup { margin-top:auto; display:flex; align-items:center; gap:10px; padding:12px 14px; font-size:13px; color:var(--muted); cursor:pointer; border-top:1px solid var(--line); user-select:none; }
+  .navstartup i { width:17px; height:17px; border-radius:6px; border:1.5px solid #3c5268; background:var(--field); flex:none; }
+  .navstartup i.on { background:linear-gradient(135deg,var(--accent),var(--accent2)); border-color:transparent; }
+  .btns { display:flex; gap:10px; margin-top:6px; align-items:center; }
+  .btn { height:40px; padding:0 22px; border:0; border-radius:999px; font:inherit; font-size:14px; font-weight:700; cursor:pointer; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#06110d; box-shadow:0 6px 18px rgba(62,230,166,.3); }
+  .btn.ghost { background:#152334; color:var(--ink); box-shadow:none; border:1px solid #2d4056; }
+  .btn.ghost:hover { border-color:var(--accent); }
+  .toast { font-size:12px; color:var(--accent); opacity:0; transition:.3s; }
+  .toast.on { opacity:1; }
+  /* Prévia */
+  .scene { position:relative; height:100%; min-height:300px; border-radius:var(--radius); overflow:hidden; border:1px solid var(--line); background:url("img/game-preview.png") center/cover no-repeat; }
+  .mini { position:absolute; z-index:2; padding:12px 14px; border-radius:14px; background:rgba(10,15,24,.78); backdrop-filter:blur(6px); border:1px solid rgba(62,230,166,.45); box-shadow:0 8px 28px rgba(0,0,0,.4); font-size:13px; line-height:1.55; width:320px; color:#fff; transition:.2s; }
+  .mini .big { font-size:var(--s-fps,28px); font-weight:800; color:var(--c-fps,#fff); line-height:1; }
+  .mini .unit { font-size:14px; color:var(--c-info,#fff); line-height:1; }
+  .mini .k { color:var(--c-title,var(--accent)); font-weight:700; margin-right:5px; font-size:var(--s-title,inherit); }
+  .mini .sub2 { color:var(--muted); font-size:11px; }
+  .mini .hide { display:none; }
+  .corebox { max-height:230px; overflow:auto; padding-right:4px; }
+  .corebox .cb { font-size:12px; padding:2px 0; }
+  .mini .tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin:6px 0 2px; }
+  .mini .tile { background:rgba(255,255,255,.06); border-radius:6px; padding:3px 6px; font-size:11px; white-space:nowrap; color:var(--c-info,#fff); }
+  .mini .tile b { color:var(--c-title,var(--accent)); margin-right:3px; }
+  .mini .cdiv { border-top:1px dashed rgba(62,230,166,.35); margin:6px 0 4px; }
+  .mini .tdiv { grid-column:1 / -1; border-top:1px dashed rgba(62,230,166,.35); margin-top:2px; padding-top:4px; font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+  .mini .tile em { font-style:normal; color:var(--muted); margin-left:4px; }
+  .mini .grp { display:flex; flex-wrap:wrap; column-gap:12px; row-gap:0; align-items:baseline; }
+  .mini .it { white-space:nowrap; color:var(--c-info,#fff); }
+  .mini .k.it { color:var(--c-title,var(--accent)); }
+  .mini .frow { display:flex; align-items:center; gap:10px; margin:4px 0 2px; }
+  .mini .ftval { white-space:nowrap; color:var(--c-info,#fff); }
+  .mini .fgraph { display:block; flex:1; min-width:0; width:0; height:var(--gh,36px); }
+  .mini .bench { margin-top:4px; padding-top:4px; border-top:1px dashed rgba(62,230,166,.35); }
+  .res { margin-top:12px; padding:14px 16px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); }
+  .res h5 { margin:0 0 10px; font-size:11px; font-weight:700; letter-spacing:1.4px; color:var(--accent); text-transform:uppercase; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .stat { position:relative; background:var(--field); border:1px solid #223246; border-radius:12px; padding:12px 14px; overflow:hidden; }
+  .stat::before { content:""; position:absolute; left:0; right:0; top:0; height:2px; background:linear-gradient(90deg,var(--accent),transparent); }
+  .stat small { display:block; color:var(--muted); font-size:11px; margin-bottom:4px; }
+  .stat b { font-size:26px; font-weight:800; color:#fff; }
+  .stat b em { font-style:normal; font-size:12px; color:var(--muted); margin-left:4px; font-weight:500; }
+  .bar { height:8px; border-radius:99px; background:#1a2838; margin-top:12px; overflow:hidden; }
+  .bar i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,var(--accent),var(--accent2)); box-shadow:0 0 12px rgba(62,230,166,.5); }
+  /* Sobre */
+  .about { text-align:center; padding:22px 16px 18px; }
+  .about > img { width:96px; height:96px; border-radius:24px; box-shadow:0 10px 30px rgba(62,230,166,.25); }
+  .about h2 { margin:14px 0 4px; font-size:24px; font-weight:800; }
+  .about h2 span { color:var(--accent); }
+  .about .ver { color:var(--muted); font-size:12px; }
+  .about p { color:#c9d6e0; font-size:13px; line-height:1.6; margin:12px auto 0; max-width:440px; }
+  .links { display:flex; justify-content:center; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  .pill { height:38px; padding:0 18px; display:inline-flex; align-items:center; gap:10px; border-radius:999px; font:inherit; font-size:13px; font-weight:600; border:1px solid #2d4056; background:#152334; color:var(--ink); cursor:pointer; }
+  .pill.pri { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#06110d; border-color:transparent; }
+  .foot { margin-top:18px; font-size:11px; color:var(--muted); }
+  /* Modal de licenças */
+  .modal-bg { position:absolute; inset:0; background:rgba(3,6,10,.7); display:none; align-items:center; justify-content:center; z-index:9; }
+  .modal-bg.on { display:flex; }
+  .modal { width:560px; max-height:86%; background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:20px; display:flex; flex-direction:column; box-shadow:0 20px 50px rgba(0,0,0,.6); }
+  .modal h3 { margin:0 0 8px; font-size:18px; }
+  .modal .list { overflow:auto; border-top:1px solid var(--line); margin-top:8px; }
+  .modal .row { padding:10px 0; border-bottom:1px solid var(--line); font-size:13px; }
+  .modal .row b { display:block; margin-bottom:2px; }
+  .modal .row small { color:var(--muted); font-size:12px; }
+  .modal .close { align-self:flex-end; margin-top:12px; }
+  .tabnote { font-size:11px; color:var(--muted); padding:8px 18px; border-top:1px solid var(--line); background:#0b1119; flex:none; }
+</style>
+</head>
+<body>
+<div class="window" id="win">
+  <div class="titlebar" id="titlebar">ZL Overlay · Configurações<span class="win"><span id="bMin">—</span> <span id="bMax">▢</span> <span id="bClose">✕</span></span></div>
+  <div class="header"><img src="img/icon.png" alt=""><b><span>Overlay</span></b></div>
+  <div class="body">
+    <nav>
+      <button class="on" data-tab="metricas"><i></i>Métricas</button>
+      <button data-tab="aparencia"><i></i>Aparência</button>
+      <button data-tab="temas"><i></i>Temas</button>
+      <button data-tab="benchmark"><i></i>Benchmark</button>
+      <button data-tab="janelas"><i></i><span>Janelas<br>monitoradas</span></button>
+      
+      <button data-tab="sobre"><i></i>Sobre</button>
+    </nav>
+
+    <div class="pane">
+      <!-- MÉTRICAS -->
+      <section class="page on" id="metricas">
+        <h3>Métricas do overlay</h3>
+        <div class="card"><h4>Desempenho</h4><div class="grid2">
+          <div class="cb" data-metric="fps"><i class="on"></i>FPS atual</div><div class="cb"><i class="on"></i>Frametime</div>
+          <div class="cb"><i class="on"></i>Gráfico (ms)</div>          <div class="cb"><i></i>API gráfica</div></div></div>
+        <div class="card"><h4>CPU</h4><div class="grid2">
+          <div class="cb"><i class="on"></i>Modelo</div><div class="cb" data-metric="cpu"><i class="on"></i>Uso</div>
+          <div class="cb"><i class="on"></i>Clock atual</div><div class="cb"><i></i>Clock máx.</div>
+          <div class="cb"><i></i>Pico medido</div><div class="cb"><i class="on"></i>Temperatura</div>
+          <div class="cb"><i></i>Potência</div><div class="cb" data-cores><i></i>Uso por núcleo</div></div>
+        <div class="cores" id="cores" style="display:none;margin-top:8px">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div><div class="hint" style="margin:0 0 6px">Núcleos físicos · 12</div><div class="corebox" id="physList"></div></div>
+            <div><div class="hint" style="margin:0 0 6px">Threads · 24</div><div class="corebox" id="thrList"></div></div>
+          </div>
+        </div></div>
+        <div class="card"><h4>GPU</h4><div class="grid2">
+          <div class="cb"><i class="on"></i>Modelo</div><div class="cb" data-metric="gpu"><i class="on"></i>Uso</div>
+          <div class="cb"><i class="on"></i>Clock atual</div><div class="cb"><i></i>Clock máx.</div>
+          <div class="cb"><i></i>Pico medido</div><div class="cb"><i class="on"></i>Temperatura</div>
+          <div class="cb"><i></i>Potência</div><div class="cb"><i></i>Ventoinha</div><div class="cb"><i></i>Hotspot / VRAM</div><div class="cb"><i></i>Tensão</div><div class="cb"><i></i>Carga do controlador de memória</div></div></div>
+        <div class="card"><h4>Memória</h4><div class="grid2">
+          <div class="cb" data-metric="ram"><i class="on"></i>Uso da RAM</div><div class="cb"><i></i>Taxa da RAM</div>
+          <div class="cb" data-metric="vram"><i class="on"></i>Uso da VRAM</div><div class="cb"><i></i>Clock da VRAM</div></div></div>
+        <div class="card"><h4>Sistema e tela</h4><div class="grid2">
+          <div class="cb"><i></i>Hora</div><div class="cb"><i></i>Resolução</div>
+          <div class="cb"><i></i>Disco</div><div class="cb"><i></i>Rede</div></div></div>
+        <div class="btns"><button class="btn" data-apply>Aplicar</button><button class="btn ghost" data-reset>Restaurar padrões</button><span class="toast">Aplicado na prévia</span></div>
+      </section>
+
+      <!-- APARÊNCIA -->
+      <section class="page" id="aparencia">
+        <h3>Aparência</h3>
+        <div class="card"><h4>Posição</h4>
+          <div class="label">Canto do overlay</div>
+          <div class="select" data-select="corner">Superior esquerdo</div>
+          <div class="menu" data-menu="corner">
+            <div>Superior direito</div><div class="sel">Superior esquerdo</div><div>Inferior direito</div><div>Inferior esquerdo</div>
+          </div>
+          <div class="hint">Superior direito · Superior esquerdo · Inferior direito · Inferior esquerdo</div>
+          <div class="field" style="margin-top:6px">Margem X (px) <span class="step" data-key="mx" data-min="0" data-max="200" data-step="1"><button>−</button><span>16</span><button>+</button></span></div>
+          <div class="field">Margem Y (px) <span class="step" data-key="my" data-min="0" data-max="200" data-step="1"><button>−</button><span>16</span><button>+</button></span></div>
+        </div>
+        <div class="card"><h4>Painel</h4>
+          <div class="field">Largura (px) <span class="step" data-key="width" data-min="300" data-max="780" data-step="10"><button>−</button><span>320</span><button>+</button></span></div>
+          <div class="hint" style="margin-top:0">300 a 780 px. Quando estreita, as métricas quebram linha.</div>
+          <div class="field">Opacidade do fundo (%) <span class="step" data-key="opacity" data-min="0" data-max="100" data-step="5"><button>−</button><span>85</span><button>+</button></span></div>
+          <div class="field">Tamanho das informações (px) <span class="step" data-key="font" data-min="9" data-max="30" data-step="1"><button>−</button><span>13</span><button>+</button></span></div>
+          <div class="hint" style="margin-top:0">9 a 30 px.</div>
+          <div class="field">Tamanho dos títulos (px) <span class="step" data-key="ts" data-min="8" data-max="24" data-step="1"><button>−</button><span>13</span><button>+</button></span></div>
+          <div class="field">Tamanho do FPS (px) <span class="step" data-key="fps" data-min="16" data-max="48" data-step="2"><button>−</button><span>28</span><button>+</button></span></div>
+          <div class="field">Altura do gráfico (px) <span class="step" data-key="gh" data-min="20" data-max="60" data-step="4"><button>−</button><span>36</span><button>+</button></span></div>
+          <div class="cb" data-bold style="margin-top:6px"><i></i>Texto em negrito</div>
+          <div class="label" style="margin-top:12px">Cor dos títulos</div>
+          <div class="swatches" data-target="ct"><button class="sw" data-tc="#ffffff" title="Branco" style="background:#ffffff"></button><button class="sw" data-tc="#ffd23f" title="Amarelo" style="background:#ffd23f"></button><button class="sw" data-tc="#ff8a3d" title="Laranja" style="background:#ff8a3d"></button><button class="sw on" data-tc="#3ee6a6" title="Verde" style="background:#3ee6a6"></button><button class="sw" data-tc="#4fd8ff" title="Ciano" style="background:#4fd8ff"></button><button class="sw" data-tc="#ff4d5e" title="Vermelho" style="background:#ff4d5e"></button></div>
+          <div class="label" style="margin-top:12px">Cor das informações</div>
+          <div class="swatches" data-target="ci"><button class="sw on" data-tc="#ffffff" title="Branco" style="background:#ffffff"></button><button class="sw" data-tc="#ffd23f" title="Amarelo" style="background:#ffd23f"></button><button class="sw" data-tc="#ff8a3d" title="Laranja" style="background:#ff8a3d"></button><button class="sw" data-tc="#3ee6a6" title="Verde" style="background:#3ee6a6"></button><button class="sw" data-tc="#4fd8ff" title="Ciano" style="background:#4fd8ff"></button><button class="sw" data-tc="#ff4d5e" title="Vermelho" style="background:#ff4d5e"></button></div>
+          <div class="label" style="margin-top:12px">Cor do FPS</div>
+          <div class="swatches" data-target="cf"><button class="sw on" data-tc="#ffffff" title="Branco" style="background:#ffffff"></button><button class="sw" data-tc="#ffd23f" title="Amarelo" style="background:#ffd23f"></button><button class="sw" data-tc="#ff8a3d" title="Laranja" style="background:#ff8a3d"></button><button class="sw" data-tc="#3ee6a6" title="Verde" style="background:#3ee6a6"></button><button class="sw" data-tc="#4fd8ff" title="Ciano" style="background:#4fd8ff"></button><button class="sw" data-tc="#ff4d5e" title="Vermelho" style="background:#ff4d5e"></button></div>
+          <div class="label" style="margin-top:12px">Cor do gráfico (frametime)</div>
+          <div class="swatches" data-target="cg"><button class="sw" data-tc="#ffffff" title="Branco" style="background:#ffffff"></button><button class="sw" data-tc="#ffd23f" title="Amarelo" style="background:#ffd23f"></button><button class="sw" data-tc="#ff8a3d" title="Laranja" style="background:#ff8a3d"></button><button class="sw on" data-tc="#3ee6a6" title="Verde" style="background:#3ee6a6"></button><button class="sw" data-tc="#4fd8ff" title="Ciano" style="background:#4fd8ff"></button><button class="sw" data-tc="#ff4d5e" title="Vermelho" style="background:#ff4d5e"></button></div>
+          <div class="hint" id="contrastHint" style="display:none">Com fundo mais transparente, o texto pode ficar difícil de ler. Escolha uma cor mais forte ou aumente a opacidade.</div>
+        </div>
+        <div class="card"><h4>Unidades</h4>
+          <div class="label">Temperatura</div>
+          <div class="btns" style="margin:0"><button class="pill pri" data-unit="C">°C</button><button class="pill" data-unit="F">°F</button></div>
+        </div>
+        <div class="card"><h4>Logotipo do canal</h4>
+          <div class="label">Formato</div>
+          <div class="btns" style="margin:0 0 10px"><button class="pill pri" data-fmt="sq">Quadrada</button><button class="pill" data-fmt="wide">Retangular</button></div>
+          <div class="hint" id="fmtHint">Quadrada: use 1024 × 1024 px.</div>
+          <div class="label" style="margin-top:10px">Arquivo PNG ou JPG</div>
+          <label class="filebox"><input type="file" id="logoFile" accept="image/png,image/jpeg"><span class="fbtn">Escolher imagem</span><span class="fname" id="fileName">Nenhum arquivo escolhido</span></label>
+          <div class="hint">Com fundo transparente ou chapado. Os cantos arredondados do PNG são mantidos.</div>
+          <div class="btns" style="margin-top:8px"><button class="pill" data-logo-remove>Remover logotipo</button></div>
+        </div>
+        <div class="btns"><button class="btn" data-apply>Aplicar</button><button class="btn ghost" data-reset>Restaurar padrões</button><span class="toast">Aplicado na prévia</span></div>
+      </section>
+
+      <!-- TEMAS -->
+      <section class="page" id="temas">
+        <h3>Temas</h3>
+        <div class="card"><h4>Escolha um tema</h4>
+          <div id="themeGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>
+        </div>
+      </section>
+
+      <!-- BENCHMARK -->
+      <section class="page" id="benchmark">
+        <h3>Benchmark</h3>
+        <div class="card"><h4>Medição</h4>
+          <div class="label">Atalho para iniciar ou reiniciar</div>
+          <div class="hot" id="hotBench" data-hotkey tabindex="0">Ctrl+Alt+F9</div>
+          <div class="hint">Clique na caixa e pressione a combinação ou uma tecla F1–F24.</div>
+          <div class="field" style="margin-top:10px">Duração da captura (s) <span class="step" data-key="duration" data-min="5" data-max="300" data-step="5"><button>−</button><span>20</span><button>+</button></span></div>
+          <div class="hint">5 a 300 s. Com o jogo em foco, pressione o atalho. A medição pausa ao trocar de janela e termina sozinha.</div>
+        </div>
+        <div class="card"><h4>Benchmark</h4><div class="grid2">
+          <div class="cb"><i class="on"></i>Média</div><div class="cb"><i class="on"></i>FPS máximo</div>
+          <div class="cb"><i class="on"></i>1% low</div><div class="cb"><i class="on"></i>0,1% low</div></div></div>
+        <div class="btns" style="margin:0 0 12px"><button class="btn ghost" id="benchToggle">Ocultar resultado do overlay</button></div>
+        <div class="res"><h5>Última medição · 20 s</h5>
+          <div class="stats">
+            <div class="stat"><small>FPS máximo</small><b>152</b></div>
+            <div class="stat"><small>FPS médio</small><b>138</b></div>
+            <div class="stat"><small>1% low</small><b>104</b></div>
+            <div class="stat"><small>Pico CPU</small><b>4,43<em>GHz</em></b></div>
+            <div class="stat"><small>Pico GPU</small><b>2,03<em>GHz</em></b></div>
+          </div>
+          <div class="hint" style="margin-top:10px">Em relação à rodada anterior: máximo +5 FPS · média +4 FPS · 1% low +9 FPS.</div>
+        </div>
+        <div class="card"><h4>Histórico</h4>
+          <div id="hist"></div>
+          <div class="btns" style="margin-top:10px"><button class="btn ghost" data-exp>Exportar CSV</button><button class="btn ghost" data-clear>Limpar histórico</button></div>
+          <div class="hint">Marque as rodadas que quer exportar. Sem marcação, exporta todas.</div>
+        </div>
+        <div class="res"><h5>Medindo</h5>
+          <div class="hint" style="margin:0">Pausado ou medindo · 11 s restantes</div>
+          <div class="bar"><i style="width:45%"></i></div>
+        </div>
+      </section>
+
+      <!-- GERAL -->
+      <section class="page" id="geral">
+        <h3>Geral</h3>
+        <div class="card"><h4>Atalhos e tela</h4>
+          <div class="label">Atalho para mostrar ou ocultar</div>
+          <div class="hot" id="hotVis" data-hotkey tabindex="0">Ctrl+Alt+F10</div>
+          <div class="hint">Clique na caixa e pressione a combinação ou uma tecla F1–F24.</div>
+          
+          
+          
+          
+        </div>
+        <div class="card"><h4>Janelas monitoradas</h4>
+          <div class="btns" style="margin:0"><button class="btn" data-add>Adicionar janela</button><button class="btn ghost" data-refresh>Atualizar lista</button></div>
+          <div id="winList" style="display:none;margin-top:8px"></div>
+          <div class="label" style="margin-top:12px">Monitoradas</div>
+          <div id="monList"></div>
+          <div class="cb" data-all style="margin-top:12px"><i></i>Mostrar em todas as janelas</div>
+          <div class="hint">Ligado: o overlay aparece em qualquer janela. Desligado: só nas janelas escolhidas. O atalho mostra e oculta nos dois casos.</div>
+        </div>
+        <div class="card"><h4>Sistema</h4>
+          <div class="cb" data-startup><i></i>Iniciar com o Windows</div>
+          <div class="hint">Abre o ZL Overlay ao entrar no Windows, já com privilégio de administrador, sem pedido de UAC.</div>
+        </div>
+        <div class="btns"><button class="btn" data-apply>Aplicar</button><span class="toast">Aplicado na prévia</span></div>
+      </section>
+
+      <!-- JANELAS MONITORADAS -->
+      <section class="page" id="janelas">
+        <h3>Janelas monitoradas</h3>
+      </section>
+
+      <!-- SOBRE -->
+      <section class="page" id="sobre">
+        <h3>Sobre</h3>
+        <div class="card about">
+          <img src="img/icon.png" alt="Ícone do ZL Overlay">
+          <h2>ZL <span>Overlay</span></h2>
+          <div class="ver">Versão 1.0.0</div>
+          <p>Monitor de FPS, tempo de quadro e hardware para quem joga e quem testa. Feito pela 1Byte Labs.</p>
+          <div class="links">
+            <button class="pill" data-open="site"><img src="img/1byte-labs.svg" alt="" style="height:26px;width:26px;display:block;box-shadow:none;border-radius:0">1bytelabs.com.br</button>
+            <button class="pill pri" data-open="apoio">♡ Apoiar o projeto</button>
+            <button class="pill" data-open="licencas">Licenças</button>
+          </div>
+          <div class="foot">Um produto 1Byte Labs · gratuito e de código aberto</div>
+        </div>
+      </section>
+    </div>
+
+    <div class="pane" style="padding:0">
+      <div class="scene" id="scene" style="margin:18px 18px 0 0">
+        <img id="logo" src="img/icon.png" alt="" style="position:absolute;top:10px;right:12px;display:block;z-index:4;object-fit:contain;width:56px;height:56px">
+        <div class="mini" id="mini">
+          <div data-row="fps"><span class="big">144</span> <span style="color:#fff;font-size:14px">FPS</span> <span class="sub2">6,9 ms</span></div>
+          <div class="sub2" data-row="fps" style="display:flex;justify-content:space-between"><span>16,7 ms</span><span>21,7 ms</span></div>
+          <div data-row="cpu"><span class="k">CPU</span>Ryzen 7 5800X · 38% · 58 °C</div>
+          <div data-row="gpu"><span class="k">GPU</span>RX 580 · 82% · 64 °C</div>
+          <div data-row="ram"><span class="k">RAM</span>33% · 10,4 / 32 GB</div>
+          <div data-row="vram"><span class="k">VRAM</span>57% · 6,8 / 12 GB</div>
+          <div class="bench" data-row="bench"><span class="k">BENCH</span>Média 138 · 1% low 104</div>
+        </div>
+      </div>
+      <div class="res" style="margin:12px 18px 18px 0"><h5>Resultados do benchmark</h5>
+        <div class="hint" style="margin:0">Use Ctrl+Alt+F9 com o jogo em foco para iniciar a primeira medição.</div>
+      </div>
+    </div>
+  </div>
+  <div class="tabnote">Teste as opções à esquerda: o overlay de exemplo à direita muda na hora. Valores ilustrativos.</div>
+
+  <div class="modal-bg" id="modal">
+    <div class="modal">
+      <h3 id="mTitle"></h3>
+      <div class="hint" id="mText"></div>
+      <div class="list" id="mList"></div>
+      <button class="pill pri close" id="mClose">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Abas
+  var tabs = document.querySelectorAll('nav button');
+  tabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      tabs.forEach(function (b) { b.classList.remove('on'); });
+      document.querySelectorAll('.page').forEach(function (p) { p.classList.remove('on'); });
+      btn.classList.add('on');
+      document.getElementById(btn.dataset.tab).classList.add('on');
+    });
+  });
+
+  // Estado do overlay de exemplo
+  // Logotipo do canal: PNG escolhido pelo usuário, com tamanho ajustável
+  var logoW = 56, logoH = 56;
+  var logoMode = 'sq';
+  var logoSrc = {};
+  function placeLogo() {
+    var el = document.getElementById('logo');
+    el.style.width = logoW + 'px';
+    el.style.height = logoH + 'px';
+    if (typeof fitGraph === 'function') fitGraph();
+  }
+  document.getElementById('logoFile').addEventListener('change', function (e) {
+    var f = e.target.files[0];
+    document.getElementById('fileName').textContent = f ? f.name : 'Nenhum arquivo escolhido';
+    if (!f) return;
+    var el = document.getElementById('logo');
+    var url = URL.createObjectURL(f);
+    el.onload = function () { el.style.display = 'block'; placeLogo(); };
+    el.onerror = function () { document.getElementById('fileName').textContent = 'Não foi possível carregar esta imagem'; };
+    logoSrc[logoMode] = url;
+    el.src = url;
+  });
+
+  // Formato: quadrada (1024 × 1024) ou retangular (1200 × 400); cada um guarda o próprio arquivo
+  document.querySelectorAll('[data-fmt]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      logoMode = b.dataset.fmt;
+      document.querySelectorAll('[data-fmt]').forEach(function (x) { x.classList.toggle('pri', x === b); });
+      var sq = logoMode === 'sq';
+      var el = document.getElementById('logo');
+      var saved = logoSrc[logoMode];
+      el.style.display = saved === 'none' ? 'none' : 'block';
+      el.src = saved && saved !== 'none' ? saved : (sq ? 'img/icon.png' : 'img/logo-teste-solido.png');
+      logoW = sq ? 56 : 168;
+      logoH = 56;
+      document.getElementById('fmtHint').textContent = sq
+        ? 'Quadrada: use 1024 × 1024 px.'
+        : 'Retangular: use 1200 × 400 px.';
+      placeLogo();
+    });
+  });
+
+  var mini = document.getElementById('mini');
+  var state = { corner: 'Superior esquerdo', mx: 16, my: 16, width: 320, opacity: 85, font: 13, bold: false, ci: '#ffffff', ct: '#3ee6a6', cf: '#ffffff', cg: '#3ee6a6', ts: 13, fps: 28, gh: 36, unit: 'C' };
+  document.querySelectorAll('.sw').forEach(function (s) {
+    s.addEventListener('click', function () {
+      var grp = s.parentElement;
+      grp.querySelectorAll('.sw').forEach(function (x) { x.classList.toggle('on', x === s); });
+      state[grp.dataset.target] = s.dataset.tc;
+      placeMini();
+    });
+  });
+
+  function placeMini() {
+    mini.style.width = state.width + 'px';
+    mini.style.fontSize = state.font + 'px';
+    mini.style.fontWeight = state.bold ? '700' : '400';
+    mini.style.background = 'rgba(10,15,24,' + (state.opacity / 100) + ')';
+    mini.style.setProperty('--c-info', state.ci);
+    mini.style.setProperty('--c-title', state.ct);
+    mini.style.setProperty('--c-fps', state.cf);
+    mini.style.setProperty('--c-graph', state.cg);
+    mini.style.setProperty('--s-title', state.ts + 'px');
+    mini.style.setProperty('--s-fps', state.fps + 'px');
+    mini.style.setProperty('--gh', state.gh + 'px');
+    document.getElementById('contrastHint').style.display = state.opacity < 40 ? 'block' : 'none';
+    mini.style.top = 'auto'; mini.style.bottom = 'auto'; mini.style.left = 'auto'; mini.style.right = 'auto';
+    if (state.corner.indexOf('Superior') === 0) mini.style.top = state.my + 'px'; else mini.style.bottom = state.my + 'px';
+    if (state.corner.indexOf('direito') >= 0) mini.style.right = state.mx + 'px'; else mini.style.left = state.mx + 'px';
+    if (typeof fitGraph === 'function') fitGraph();
+  }
+
+  // Dropdowns
+  document.querySelectorAll('.select').forEach(function (sel) {
+    sel.addEventListener('click', function () {
+      var menu = document.querySelector('[data-menu="' + sel.dataset.select + '"]');
+      var wasOpen = menu.classList.contains('open');
+      document.querySelectorAll('.menu').forEach(function (m) { m.classList.remove('open'); });
+      document.querySelectorAll('.select').forEach(function (s) { s.classList.remove('open'); });
+      if (!wasOpen) { menu.classList.add('open'); sel.classList.add('open'); }
+    });
+  });
+  document.querySelectorAll('.menu').forEach(function (menu) {
+    menu.querySelectorAll('div').forEach(function (opt) {
+      opt.addEventListener('click', function () {
+        menu.querySelectorAll('div').forEach(function (o) { o.classList.remove('sel'); });
+        opt.classList.add('sel');
+        var sel = document.querySelector('[data-select="' + menu.dataset.menu + '"]');
+        sel.firstChild.nodeValue = opt.textContent;
+        menu.classList.remove('open'); sel.classList.remove('open');
+        if (menu.dataset.menu === 'corner') { state.corner = opt.textContent; placeMini(); }
+      });
+    });
+  });
+
+  // Botões + e −
+  document.querySelectorAll('.step').forEach(function (st) {
+    var min = +st.dataset.min, max = +st.dataset.max, step = +st.dataset.step;
+    var val = st.querySelector('span');
+    var btns = st.querySelectorAll('button');
+    function set(v) {
+      v = Math.max(min, Math.min(max, v));
+      val.textContent = v;
+      if (st.dataset.key) { state[st.dataset.key] = v; placeMini(); }
+      if (st.dataset.logo === 'w') { logoW = v; placeLogo(); }
+      if (st.dataset.logo === 'h') { logoH = v; placeLogo(); }
+    }
+    btns[0].addEventListener('click', function () { set(+val.textContent - step); });
+    btns[1].addEventListener('click', function () { set(+val.textContent + step); });
+  });
+
+  // Campos de cada métrica, na mesma ordem das caixas de cada cartão
+  var FIELDS = {
+    'Desempenho': ['fps', 'ft', 'graph', 'api'],
+    'Benchmark': ['avg', 'max', 'low', 'low01'],
+    'CPU': ['model', 'use', 'clk', 'clkmax', 'peak', 'temp', 'power', 'cores'],
+    'GPU': ['model', 'use', 'clk', 'clkmax', 'peak', 'temp', 'power', 'fan', 'hot', 'volt', 'memctl'],
+    'Memória': ['ram', 'ramrate', 'vram', 'vramclk'],
+    'Sistema e tela': ['hora', 'res', 'disk', 'net']
+  };
+  var VAL = {
+    fps: '144 FPS', ft: '6,9 ms', graph: '▁▂▄▃▅▆▄▅▇▆▇', avg: 'Média 138', low: '1% low 104',
+    max: 'Máx. 152', low01: '0,1% low 78', api: 'DX12',
+    cpu: { model: 'Ryzen 7 5800X', use: '38%', clk: '4,20 GHz', clkmax: 'Máx. 4,70 GHz', peak: 'Pico 4,43 GHz', temp: '58 °C', power: '65 W', cores: 'Núcleos 92% · 41% · 35% · 30%' },
+    gpu: { model: 'RX 580', use: '82%', clk: '1,34 GHz', clkmax: 'Máx. 1,40 GHz', peak: 'Pico 2,03 GHz', temp: '64 °C', power: '150 W', fan: 'Ventoinha 1420 RPM', hot: 'Hotspot 78 °C', volt: '1,05 V', memctl: 'Ctrl. mem. 62%' },
+    ram: '33% · 10,4 / 32 GB', ramrate: '3200 MT/s', vram: '57% · 6,8 / 12 GB', vramclk: '1750 MHz',
+    hora: '21:14', res: '2560×1440', disk: 'Disco 38%', net: 'Rede 12 Mb/s'
+  };
+  var checked = {};
+  // Média, máximo e lows só existem depois de uma medição do benchmark
+  var BENCH_F = ['avg', 'low', 'max', 'low01'];
+  // Uso de cada núcleo (exemplo) e quais núcleos estão marcados
+  // 6 núcleos físicos e 12 threads (2 threads por núcleo, como no Ryzen 5)
+  var PHYS_USE = [90, 40, 33, 16, 16, 10, 52, 22, 14, 61, 9, 7];
+  var THR_USE = [92, 88, 41, 39, 35, 30, 18, 14, 22, 9, 12, 8, 55, 48, 24, 19, 12, 11, 66, 58, 8, 10, 6, 5];
+  var PHYS_MHZ = ['4,2', '4,1', '4,0', '3,9', '4,0', '3,8', '3,6', '3,9', '3,7', '3,6', '3,5', '3,5'];
+  var THR_MHZ = ['4,6', '4,6', '4,3', '4,3', '4,2', '4,2', '3,9', '3,8', '3,9', '3,8', '3,7', '3,7', '3,6', '3,6', '3,5', '3,5', '3,4', '3,4', '3,6', '3,6', '3,3', '3,3', '3,2', '3,2'];
+  var physChecked = new Array(12).fill(false);
+  var thrChecked = new Array(24).fill(false);
+  var benchOn = true;
+
+  // Cada caixa tem chave própria por cartão (CPU.clkmax é diferente de GPU.clkmax)
+  function isOnIn(g) { return function (f) { return checked[g + '.' + f] !== false; }; }
+  // Cada item (rótulo + valor) fica junto; quando a largura aperta, o item inteiro desce de linha
+  function it(v) { return '<span class="it">' + tempUnit(v) + '</span>'; }
+  // Converte as temperaturas de °C para °F quando a unidade escolhida for F
+  function tempUnit(s) {
+    if (state.unit !== 'F') return s;
+    return String(s).replace(/(-?\d+(?:[.,]\d+)?) °C/g, function (m, n) {
+      return Math.round(parseFloat(n.replace(',', '.')) * 9 / 5 + 32) + ' °F';
+    });
+  }
+
+  // Frametime de exemplo, em ms. Escala de 0 a 20 ms, ocupa toda a largura do overlay
+  var FRAMES = [6.9,7.1,6.8,7.4,6.9,7.0,8.2,6.9,6.8,7.0,7.3,6.9,6.7,9.1,7.0,6.9,6.8,7.2,6.9,7.0,6.8,6.9,7.5,6.9,6.8,7.1,6.9,6.9,12.4,7.0,6.8,6.9,7.1,6.8,6.9,7.2,6.9,6.8,7.0,6.9,7.3,6.9,6.8,7.0,6.9,8.6,7.1,6.9,6.8,7.0,6.9,7.2,6.9,6.8,7.1,6.9];
+  function frameGraph(label) {
+    var max = 20, W = 300, H = 36;
+    var pts = FRAMES.map(function (v, i) {
+      var x = (i / (FRAMES.length - 1)) * W;
+      var y = H - Math.min(v, max) / max * H;
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    }).join(' ');
+    return '<div class="frow">' + (label ? '<span class="ftval">' + label + '</span>' : '') + '<svg class="fgraph" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none"><polyline fill="none" style="stroke:var(--c-graph,#3ee6a6)" stroke-width="1.2" vector-effect="non-scaling-stroke" points="' + pts + '"/></svg></div>';
+  }
+
+  // Se o frametime descer até a altura da logo, a linha para antes dela, com uma margem
+  function fitGraph() {
+    var lg = document.getElementById('logo');
+    var bottom = lg.offsetTop + lg.offsetHeight + 6;
+    // As linhas abaixo da primeira (FPS) que caem na altura da logo descem para passar por baixo dela
+    var rows = Array.prototype.filter.call(mini.children, function (r) { return r !== lg; });
+    rows.forEach(function (r) { r.style.marginTop = ''; r.style.marginRight = ''; });
+    rows.forEach(function (r, i) {
+      if (!r.classList.contains('fpsrow') && r.offsetTop < bottom) r.style.marginTop = (bottom - r.offsetTop) + 'px';
+    });
+  }
+
+  function render() {
+    var h = '';
+    // Desempenho
+    var d = FIELDS['Desempenho'].filter(isOnIn('Desempenho'));
+    if (d.indexOf('fps') >= 0) h += '<div class="fpsrow"><span class="big">144</span> <span class="unit">FPS</span></div>';
+    var small = d.filter(function (f) { return f !== 'fps' && f !== 'graph' && f !== 'ft' && f !== 'api' && BENCH_F.indexOf(f) < 0; }).map(function (f) { return VAL[f]; });
+    if (small.length) h += '<div class="sub2 grp">' + small.map(it).join('') + '</div>';
+    if (d.indexOf('graph') >= 0) h += frameGraph(d.indexOf('ft') >= 0 ? VAL.ft : '');
+    // Hardware
+    ['CPU', 'GPU'].forEach(function (g) {
+      var parts = FIELDS[g].filter(isOnIn(g)).filter(function (f) { return f !== 'cores'; }).map(function (f) { return VAL[g.toLowerCase()][f]; });
+      if (parts.length) h += '<div class="grp"><span class="k it">' + g + '</span>' + parts.map(it).join('') + '</div>';
+      if (g === 'CPU' && isOnIn('CPU')('cores')) {
+        // Cada núcleo ou thread vira um bloco compacto: nome, uso e clock
+        var tiles = [];
+        physChecked.forEach(function (on, i) {
+          if (on) tiles.push('<div class="tile"><b>N' + (i + 1) + '</b>' + PHYS_USE[i] + '%<em>' + PHYS_MHZ[i] + 'GHz</em></div>');
+        });
+        // Núcleos físicos primeiro; uma linha divisória separa as threads lógicas
+        var hasPhys = tiles.length > 0;
+        var thrTiles = [];
+        thrChecked.forEach(function (on, i) {
+          if (on) thrTiles.push('<div class="tile"><b>T' + (i + 1) + '</b>' + THR_USE[i] + '%<em>' + THR_MHZ[i] + 'GHz</em></div>');
+        });
+        if (hasPhys && thrTiles.length) {
+          tiles.unshift('<div class="tdiv">Núcleos físicos</div>');
+          tiles.push('<div class="tdiv">Threads lógicas</div>');
+        }
+        tiles = tiles.concat(thrTiles);
+        if (tiles.length) h += '<div class="tiles">' + tiles.join('') + '</div><div class="cdiv"></div>';
+      }
+    });
+    var mem = FIELDS['Memória'].filter(isOnIn('Memória'));
+    var ramParts = mem.filter(function (f) { return f === 'ram' || f === 'ramrate'; }).map(function (f) { return VAL[f]; });
+    if (ramParts.length) h += '<div class="grp"><span class="k it">RAM</span>' + ramParts.map(it).join('') + '</div>';
+    var vramParts = mem.filter(function (f) { return f === 'vram' || f === 'vramclk'; }).map(function (f) { return VAL[f]; });
+    if (vramParts.length) h += '<div class="grp"><span class="k it">VRAM</span>' + vramParts.map(it).join('') + '</div>';
+    // API gráfica fica nas informações, abaixo da VRAM, e não na linha do desempenho
+    if (d.indexOf('api') >= 0) h += '<div class="grp"><span class="k it">API</span>' + it(VAL.api) + '</div>';
+    var sys = FIELDS['Sistema e tela'].filter(isOnIn('Sistema e tela'));
+    if (sys.length) h += '<div class="grp"><span class="k it">SISTEMA</span>' + sys.map(function (f) { return it(VAL[f]); }).join('') + '</div>';
+    if (benchOn) {
+      var bl = FIELDS['Benchmark'].filter(isOnIn('Benchmark')).map(function (f) { return it(VAL[f]); });
+      if (bl.length) h += '<div class="bench grp"><span class="k it">BENCH</span>' + bl.join('') + '</div>';
+    }
+    // Guarda a logo antes de reescrever o overlay, senão ela some junto com o conteúdo
+    var logoEl = document.getElementById('logo');
+    mini.innerHTML = h;
+    // O logotipo fica dentro do overlay, no canto superior direito, ao lado do FPS
+    mini.appendChild(logoEl);
+    fitGraph();
+  }
+
+  // Caixas de marcar
+  document.querySelectorAll('.card').forEach(function (card) {
+    var title = card.querySelector('h4');
+    if (!title) return;
+    var name = title.textContent.trim();
+    if (!FIELDS[name]) return;
+    card.querySelectorAll('.cb').forEach(function (cb, idx) {
+      if (!FIELDS[name][idx]) return;
+      var ck = name + '.' + FIELDS[name][idx];
+      checked[ck] = cb.querySelector('i').classList.contains('on');
+      cb.addEventListener('click', function () {
+        var i = cb.querySelector('i');
+        i.classList.toggle('on');
+        checked[ck] = i.classList.contains('on');
+        render();
+      });
+    });
+  });
+  // "Uso por núcleo" abre a lista de núcleos (como no Afterburner); cada núcleo marca a sua linha
+  var coresBox = document.querySelector('[data-cores]');
+  coresBox.addEventListener('click', function () {
+    document.getElementById('cores').style.display = checked['CPU.cores'] ? 'grid' : 'none';
+  });
+  // Monta as caixas: 12 núcleos físicos à esquerda e 24 threads em duas colunas de 12
+  function makeBox(wrap, text, setOn) {
+    var d = document.createElement('div');
+    d.className = 'cb';
+    d.innerHTML = '<i></i>' + text;
+    d.addEventListener('click', function () {
+      var i = d.querySelector('i');
+      i.classList.toggle('on');
+      setOn(i.classList.contains('on'));
+      render();
+    });
+    wrap.appendChild(d);
+  }
+  for (var c = 0; c < 12; c++) {
+    makeBox(document.getElementById('physList'), 'Núcleo ' + (c + 1), (function (k) { return function (v) { physChecked[k] = v; }; })(c));
+  }
+  for (var t = 0; t < 24; t++) {
+    var wrap = document.getElementById('thrList');
+    makeBox(wrap, 'Thread ' + (t + 1) + ' · N' + (Math.floor(t / 2) + 1), (function (k) { return function (v) { thrChecked[k] = v; }; })(t));
+  }
+  document.querySelectorAll('.cb[data-bold]').forEach(function (cb) {
+    cb.addEventListener('click', function () {
+      var bi = cb.querySelector('i');
+      bi.classList.toggle('on');
+      state.bold = bi.classList.contains('on');
+      placeMini();
+    });
+  });
+
+  // Atalho: clique e pressione a combinação
+  document.querySelectorAll('[data-hotkey]').forEach(function (hk) {
+    var original = hk.textContent;
+    hk.addEventListener('click', function () { hk.classList.add('rec'); hk.textContent = 'Pressione a combinação…'; hk.focus(); });
+    hk.addEventListener('keydown', function (e) {
+      if (!hk.classList.contains('rec')) return;
+      e.preventDefault();
+      if (e.key === 'Escape') { hk.classList.remove('rec'); hk.textContent = original; return; }
+      var parts = [];
+      if (e.ctrlKey) parts.push('Ctrl');
+      if (e.altKey) parts.push('Alt');
+      if (e.shiftKey) parts.push('Shift');
+      if (['Control', 'Alt', 'Shift', 'Meta'].indexOf(e.key) >= 0) return;
+      if (/^F([1-9]|1\d|2[0-4])$/.test(e.key)) parts.push(e.key);
+      else if (e.key.length === 1) parts.push(e.key.toUpperCase());
+      else { hk.textContent = 'Use Ctrl, Alt ou F1–F24'; return; }
+      original = parts.join('+');
+      hk.textContent = original;
+      hk.classList.remove('rec');
+    });
+    hk.addEventListener('blur', function () { if (hk.classList.contains('rec')) { hk.classList.remove('rec'); hk.textContent = original; } });
+  });
+
+  // Aplicar (mostra confirmação) e iniciar com o Windows
+  document.querySelectorAll('[data-apply]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.parentElement.querySelector('.toast');
+      t.classList.add('on');
+      setTimeout(function () { t.classList.remove('on'); }, 1400);
+    });
+  });
+  document.querySelectorAll('[data-startup]').forEach(function (cb) {
+    cb.addEventListener('click', function () { cb.querySelector('i').classList.toggle('on'); });
+  });
+
+  // Sobre e licenças
+  var licenses = [
+    ['ZL Overlay', '1Byte Labs · gratuito e de código aberto'],
+    ['LibreHardwareMonitor (sensores de CPU, GPU e RAM)', 'MPL-2.0 · github.com/LibreHardwareMonitor'],
+    ['PresentMon (captura de FPS e tempo de quadro)', 'MIT · github.com/GameTechDev/PresentMon'],
+    ['PawnIO (driver de acesso aos sensores)', 'Confirmar a licença no site oficial · github.com/namazso/PawnIO.Setup'],
+    ['OxyPlot (gráficos)', 'MIT · github.com/oxyplot/oxyplot'],
+    ['Microsoft.Win32.TaskScheduler (início com o Windows)', 'MIT · github.com/dahall/TaskScheduler']
+  ];
+  var modal = document.getElementById('modal');
+  function openModal(title, text, rows) {
+    document.getElementById('mTitle').textContent = title;
+    document.getElementById('mText').textContent = text;
+    document.getElementById('mList').innerHTML = rows.map(function (r) { return '<div class="row"><b>' + r[0] + '</b><small>' + r[1] + '</small></div>'; }).join('');
+    modal.classList.add('on');
+  }
+  document.querySelectorAll('[data-open]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.dataset.open;
+      if (k === 'licencas') openModal('Licenças e componentes', 'O ZL Overlay é gratuito. Os componentes de terceiros abaixo vêm junto do programa, cada um com a sua licença.', licenses);
+      if (k === 'site') openModal('Site da 1Byte Labs', 'Abre https://1bytelabs.com.br no navegador.', []);
+      if (k === 'apoio') openModal('Apoiar o projeto', 'Abre https://livepix.gg/1bytelabs no navegador.', []);
+    });
+  });
+  document.getElementById('mClose').addEventListener('click', function () { modal.classList.remove('on'); });
+
+  document.getElementById('benchToggle').addEventListener('click', function () {
+    benchOn = !benchOn;
+    this.textContent = benchOn ? 'Ocultar resultado do overlay' : 'Mostrar resultado no overlay';
+    render();
+  });
+
+  // Unidade de temperatura
+  document.querySelectorAll('[data-unit]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.unit = b.dataset.unit;
+      document.querySelectorAll('[data-unit]').forEach(function (x) { x.classList.toggle('pri', x === b); });
+      render();
+    });
+  });
+
+  // Histórico de benchmark (exemplo), com exportação em CSV e limpeza
+  var HIST = [
+    { n: 1, jogo: 'Jogo A', avg: 138, max: 152, low: 104, low01: 78, cpu: '4,43 GHz', gpu: '2,03 GHz' },
+    { n: 2, jogo: 'Jogo A', avg: 131, max: 149, low: 98, low01: 71, cpu: '4,40 GHz', gpu: '2,01 GHz' },
+    { n: 3, jogo: 'Jogo B', avg: 94, max: 120, low: 72, low01: 55, cpu: '4,38 GHz', gpu: '1,98 GHz' }
+  ];
+  function renderHist() {
+    var box = document.getElementById('hist');
+    if (!HIST.length) { box.innerHTML = '<div class="hint" style="margin:0">Nenhuma rodada salva.</div>'; return; }
+    box.innerHTML = HIST.map(function (r) {
+      return '<div class="cb hist-row"><i class="on"></i>Rodada ' + r.n + ' · ' + r.jogo + ' · Média ' + r.avg + ' · Máx. ' + r.max + ' · 1% low ' + r.low + ' · 0,1% low ' + r.low01 + '</div>';
+    }).join('');
+    box.querySelectorAll('.cb').forEach(function (c) {
+      c.addEventListener('click', function () { c.querySelector('i').classList.toggle('on'); });
+    });
+  }
+  function exportCSV() {
+    var rows = document.querySelectorAll('#hist .cb');
+    var sel = HIST.filter(function (r, i) { return !rows.length || rows[i].querySelector('i').classList.contains('on'); });
+    if (!sel.length) return;
+    var csv = 'Rodada;Jogo;Média FPS;Máx. FPS;1% low;0,1% low;Pico CPU;Pico GPU\n' + sel.map(function (r) {
+      return [r.n, r.jogo, r.avg, r.max, r.low, r.low01, r.cpu, r.gpu].join(';');
+    }).join('\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'benchmark-zl-overlay.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  document.querySelectorAll('[data-exp]').forEach(function (b) { b.addEventListener('click', exportCSV); });
+  document.querySelectorAll('[data-clear]').forEach(function (b) { b.addEventListener('click', function () { HIST.length = 0; renderHist(); }); });
+  renderHist();
+
+  // Valores iniciais, usados pelo botão Restaurar padrões
+  var initCbs = [];
+  document.querySelectorAll('.cb').forEach(function (c) { var i = c.querySelector('i'); if (i) initCbs.push([c, i.classList.contains('on')]); });
+  document.querySelectorAll('.step').forEach(function (s) { s.dataset.init = s.querySelector('span').textContent; });
+  document.querySelectorAll('.swatches').forEach(function (g) { var on = g.querySelector('.sw.on'); g.dataset.init = on ? on.dataset.tc : ''; });
+  document.querySelectorAll('[data-hotkey]').forEach(function (h) { h.dataset.init = h.textContent; });
+  var initState = JSON.parse(JSON.stringify(state));
+  var initCorner = state.corner;
+
+  function restoreDefaults() {
+    initCbs.forEach(function (p) { p[0].querySelector('i').classList.toggle('on', p[1]); });
+    document.querySelectorAll('.card').forEach(function (card) {
+      var h = card.querySelector('h4');
+      if (!h) return;
+      var name = h.textContent.trim();
+      if (!FIELDS[name]) return;
+      card.querySelectorAll('.cb').forEach(function (cb, idx) {
+        if (FIELDS[name][idx]) checked[name + '.' + FIELDS[name][idx]] = cb.querySelector('i').classList.contains('on');
+      });
+    });
+    physChecked.fill(false); thrChecked.fill(false);
+    document.getElementById('cores').style.display = 'none';
+    document.querySelectorAll('.step').forEach(function (s) {
+      var v = +s.dataset.init;
+      s.querySelector('span').textContent = v;
+      if (s.dataset.key) state[s.dataset.key] = v;
+    });
+    document.querySelectorAll('.swatches').forEach(function (g) {
+      var t = g.dataset.init;
+      g.querySelectorAll('.sw').forEach(function (s) { s.classList.toggle('on', s.dataset.tc === t); });
+      state[g.dataset.target] = t;
+    });
+    state.corner = initCorner;
+    state.bold = initState.bold;
+    state.unit = 'C';
+    document.querySelector('[data-select="corner"]').firstChild.nodeValue = initCorner;
+    document.querySelectorAll('[data-hotkey]').forEach(function (h) { h.textContent = h.dataset.init; h.classList.remove('rec'); });
+    benchOn = true;
+    document.getElementById('benchToggle').textContent = 'Ocultar resultado do overlay';
+    document.querySelectorAll('[data-unit]').forEach(function (x) { x.classList.toggle('pri', x.dataset.unit === 'C'); });
+    placeMini(); placeLogo(); render();
+  }
+  document.querySelectorAll('[data-reset]').forEach(function (b) { b.addEventListener('click', restoreDefaults); });
+
+  // Temas: cada um define as cores de títulos, informações, FPS e gráfico
+  var THEMES = [
+    { n: 'ZL Verde', ct: '#3ee6a6', ci: '#ffffff', cf: '#ffffff', cg: '#3ee6a6' },
+    { n: 'Amarelo', ct: '#ffd23f', ci: '#ffffff', cf: '#ffd23f', cg: '#ffd23f' },
+    { n: 'Fogo', ct: '#ff8a3d', ci: '#ffffff', cf: '#ff8a3d', cg: '#ff8a3d' },
+    { n: 'Neon', ct: '#4fd8ff', ci: '#ffffff', cf: '#4fd8ff', cg: '#4fd8ff' },
+    { n: 'Alerta', ct: '#ff4d5e', ci: '#ffffff', cf: '#ff4d5e', cg: '#ff4d5e' },
+    { n: 'Clássico', ct: '#ffd23f', ci: '#ffffff', cf: '#ffffff', cg: '#ffd23f' },
+    { n: 'Limão', ct: '#3ee6a6', ci: '#ffd23f', cf: '#ffffff', cg: '#ffd23f' },
+    { n: 'Monocromático', ct: '#ffffff', ci: '#ffffff', cf: '#ffffff', cg: '#ffffff' },
+    { n: 'ZL Roxo', ct: '#a78bfa', ci: '#ffffff', cf: '#ffffff', cg: '#9b6bff' }
+  ];
+  // Cores do programa inteiro: destaque dos botões, títulos e logo
+  var TONE = {
+    'ZL Verde': { a: '#3ee6a6', a2: '#7dfbd0', ic: 'none' },
+    'Amarelo': { a: '#ffd23f', a2: '#fff1a8', ic: 'hue-rotate(-115deg)' },
+    'Fogo': { a: '#ff8a3d', a2: '#ffc08a', ic: 'hue-rotate(-140deg)' },
+    'Neon': { a: '#4fd8ff', a2: '#a8ecff', ic: 'hue-rotate(30deg)' },
+    'Alerta': { a: '#ff4d5e', a2: '#ff9aa3', ic: 'hue-rotate(-190deg)' },
+    'Clássico': { a: '#ffd23f', a2: '#fff1a8', ic: 'hue-rotate(-115deg)' },
+    'Limão': { a: '#3ee6a6', a2: '#ffd23f', ic: 'none' },
+    'Monocromático': { a: '#e8f1f7', a2: '#ffffff', ic: 'grayscale(1)' },
+    'ZL Roxo': { a: '#8b5cf6', a2: '#c4b5fd', ic: 'hue-rotate(100deg)' }
+  };
+  // Mistura duas cores hex: t = peso da primeira
+  function mixHex(c1, c2, t) {
+    var p = function (h) { var n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+    var x = p(c1), y = p(c2);
+    return 'rgb(' + x.map(function (v, i) { return Math.round(v * t + y[i] * (1 - t)); }).join(',') + ')';
+  }
+  // Cor clara pede texto escuro sobre o botão
+  function isLight(h) {
+    var n = parseInt(h.slice(1), 16);
+    return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 150;
+  }
+
+  function applyTone(name) {
+    var k = TONE[name], r = document.documentElement.style;
+    r.setProperty('--accent', k.a);
+    r.setProperty('--accent2', k.a2);
+    document.querySelectorAll('.header img, .about > img').forEach(function (im) { im.style.filter = k.ic === 'none' ? '' : k.ic; });
+    // Cores que estavam fixas no CSS em verde: aqui elas passam a seguir o tema
+    var n = parseInt(k.a.slice(1), 16), rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(',');
+    var css = [
+      'body{background:radial-gradient(1000px 600px at 80% -10%,rgba(' + rgb + ',.12),transparent 60%),#05080d}',
+      '.window{border-color:rgba(' + rgb + ',.25)}',
+      'nav button.on{background:linear-gradient(90deg,rgba(' + rgb + ',.22),rgba(' + rgb + ',.05));color:' + k.a + ';box-shadow:inset 3px 0 0 ' + k.a + '}',
+      'nav button.on i{background:' + k.a + ';box-shadow:0 0 10px ' + k.a + '}',
+      '.cb i.on{box-shadow:0 0 10px rgba(' + rgb + ',.4)}',
+      '.btn{box-shadow:0 6px 18px rgba(' + rgb + ',.3)}',
+      '.btn.ghost:hover{border-color:' + k.a + '}',
+      '.select.open{border-color:' + k.a + ';box-shadow:0 0 0 3px rgba(' + rgb + ',.15)}',
+      '.select::after{border-right-color:' + k.a + ';border-bottom-color:' + k.a + '}',
+      '.menu div.sel{background:rgba(' + rgb + ',.14);color:' + k.a + '}',
+      '.step button{color:' + k.a + '}',
+      '.hot.rec{border-color:' + k.a + ';color:' + k.a + ';box-shadow:0 0 0 3px rgba(' + rgb + ',.15)}',
+      '.stat::before{background:linear-gradient(90deg,' + k.a + ',transparent)}',
+      '.bar i{background:linear-gradient(90deg,' + k.a + ',' + k.a2 + ');box-shadow:0 0 12px rgba(' + rgb + ',.5)}',
+      '.card h4,.res h5,.toast{color:' + k.a + '}',
+      '.about h2 span,.header b span{color:' + k.a + '}',
+      '.about>img{box-shadow:0 10px 30px rgba(' + rgb + ',.25)}',
+      '.mini{border-color:rgba(' + rgb + ',.45)}',
+      '.mini .cdiv,.mini .bench,.mini .tdiv{border-top-color:rgba(' + rgb + ',.35)}',
+      '.pane::-webkit-scrollbar-thumb:hover{background:' + k.a + '}',
+      '.theme.on{border-color:' + k.a + ';box-shadow:0 0 0 2px rgba(' + rgb + ',.2)}',
+      '.sw.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px ' + k.a + '}',
+      '.window{background:' + mixHex(k.a, '#0a0f18', 0.03) + '}',
+      '.titlebar,.tabnote{background:' + mixHex(k.a, '#0b1119', 0.05) + '}',
+      '.header{background:' + mixHex(k.a, '#0e1620', 0.06) + ';border-bottom-color:rgba(' + rgb + ',.15)}',
+      'nav{background:' + mixHex(k.a, '#0c141e', 0.04) + ';border-right-color:rgba(' + rgb + ',.15)}',
+      '.select,.hot,.step{background:' + mixHex(k.a, '#0b131c', 0.04) + '}',
+      '.menu{background:' + mixHex(k.a, '#0f1a26', 0.05) + '}',
+      '.modal{background:' + mixHex(k.a, '#0e1620', 0.05) + '}',
+      '.scene{border-color:rgba(' + rgb + ',.2)}',
+      '.card,.res{background:' + mixHex(k.a, '#121c29', 0.06) + ';border-color:' + mixHex(k.a, '#1d2a3b', 0.2) + '}',
+      '.pill.pri,.btn{color:' + (isLight(k.a) ? '#06110d' : '#ffffff') + '}'
+    ].join('\n');
+    var el = document.getElementById('themeCss');
+    if (!el) { el = document.createElement('style'); el.id = 'themeCss'; document.head.appendChild(el); }
+    el.textContent = css;
+  }
+
+  function renderThemes(activeName) {
+    document.getElementById('themeGrid').innerHTML = THEMES.map(function (t, i) {
+      var dot = function (c) { return '<span style="background:' + c + '"></span>'; };
+      return '<div class="theme' + (t.n === activeName ? ' on' : '') + '" data-theme="' + i + '"><b>' + t.n + '</b><div class="dots">' + dot(t.ct) + dot(t.ci) + dot(t.cf) + dot(t.cg) + '</div></div>';
+    }).join('');
+    document.querySelectorAll('[data-theme]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var t = THEMES[+el.dataset.theme];
+        state.ct = t.ct; state.ci = t.ci; state.cf = t.cf; state.cg = t.cg;
+        document.querySelectorAll('.swatches').forEach(function (g) {
+          g.querySelectorAll('.sw').forEach(function (s) { s.classList.toggle('on', s.dataset.tc === state[g.dataset.target]); });
+        });
+        placeMini();
+        applyTone(t.n);
+        renderThemes(t.n);
+      });
+    });
+  }
+  applyTone('ZL Verde');
+  renderThemes('ZL Verde');
+
+  // O cartão de janelas monitoradas fica na própria aba
+  document.querySelectorAll('#geral .card').forEach(function (c) {
+    var h = c.querySelector('h4');
+    if (h && h.textContent.trim() === 'Janelas monitoradas') document.getElementById('janelas').appendChild(c);
+  });
+
+  document.querySelector('.cb[data-all]').addEventListener('click', function () {
+    this.querySelector('i').classList.toggle('on');
+  });
+
+  // O atalho vai para Métricas; Iniciar com o Windows vira um botão na lateral; a aba Geral sai
+  document.querySelectorAll('#geral .card').forEach(function (c) {
+    var h = c.querySelector('h4');
+    if (h && h.textContent.trim() === 'Atalhos e tela') {
+      h.textContent = 'Atalho';
+      document.getElementById('metricas').insertBefore(c, document.querySelector('#metricas .btns'));
+    }
+  });
+  var st = document.querySelector('.cb[data-startup]');
+  if (st) { st.className = 'navstartup'; document.querySelector('nav').appendChild(st); }
+  var g = document.getElementById('geral');
+  if (g) g.remove();
+
+  // Remove a logo do formato escolhido; o Restaurar padrões não mexe nela
+  document.querySelector('[data-logo-remove]').addEventListener('click', function () {
+    logoSrc[logoMode] = 'none';
+    document.getElementById('logo').style.display = 'none';
+    document.getElementById('fileName').textContent = 'Nenhum arquivo escolhido';
+  });
+
+  // Lista de janelas: quem preenche é o bridge.js, com as janelas reais do programa
+  document.querySelectorAll('[data-add]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var l = document.getElementById('winList');
+      var aberta = l.style.display !== 'none';
+      l.style.display = aberta ? 'none' : 'block';
+      b.textContent = aberta ? 'Adicionar janela ▾' : 'Fechar lista ▴';
+    });
+  });
+
+  placeMini();
+  render();
+</script>
+<script src="bridge.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+﻿bin/
+builds/
+dist/
+ZLOverlay-novo/
+*.user
+*.suo

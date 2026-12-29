@@ -1,0 +1,67 @@
+<p align="center"><img src="./assets/zl-overlay-cover.png" alt="ZL Overlay — 1Byte Labs" width="100%" /></p>
+
+# ZL Overlay
+
+Monitor de desempenho para jogos no Windows. Mostra FPS, tempo de quadro, CPU, GPU, memória e VRAM sobre o jogo, com benchmark e histórico das medições.
+
+Aplicativo da [1Byte Labs](https://github.com/1bytelabs).
+
+## Instalação
+
+1. Baixe o **ZLOverlay-Setup** da [última versão](https://github.com/1bytelabs/zl-overlay/releases/latest).
+2. Execute o instalador. Ele pede permissão de administrador, porque o programa precisa de acesso à captura de quadros e aos sensores de hardware.
+3. Abra o ZL Overlay pelo atalho do menu Iniciar ou da área de trabalho. O Windows vai pedir a confirmação do UAC.
+
+O programa fica na bandeja do Windows. O botão de fechar (X) da janela de configurações também envia o programa para a bandeja.
+
+## Atalhos padrão
+
+| Atalho | Ação |
+|---|---|
+| **Ctrl + Alt + F10** | Mostrar ou ocultar o overlay |
+| **Ctrl + Alt + F9** | Iniciar o benchmark |
+
+Os dois atalhos podem ser trocados nas configurações do programa.
+
+## Recursos
+
+- **Detecção automática de jogos:** o programa reconhece aplicativos que apresentam quadros por DirectX, Vulkan ou OpenGL. Não é preciso adicionar cada jogo à mão.
+- **Janelas monitoradas:** para aplicativos que não são detectados, escolha a janela na lista de janelas abertas. Você pode mostrar o overlay em todas as janelas ou só nas escolhidas.
+- **Gráfico de tempo de quadro:** a linha mostra o tempo de quadro médio, e os picos aparecem como triângulos.
+- **Benchmark:** mede FPS médio e 1% low pela duração escolhida, com histórico das medições. Dá para exportar o histórico em CSV.
+- **Aparência:** posição, margens, tamanho e peso do texto, cores, temas e logotipo próprio. Temperatura em Celsius ou Fahrenheit.
+- **Inicialização com o Windows:** opcional, nas configurações do programa.
+
+## Limitação conhecida: tela cheia exclusiva
+
+Em tela cheia exclusiva, o jogo pode ficar acima do overlay, e o painel não aparece. Em **tela cheia sem bordas** e em **janela**, o overlay funciona normalmente. Desenhar sobre um jogo em tela cheia exclusiva exige injeção no processo do jogo, o que é complexo e pode ser bloqueado por sistemas anti-trapaça. Por isso o ZL Overlay não faz essa injeção.
+
+## Compilar a partir do código
+
+Requisitos: Windows 10 ou 11 x64, .NET Framework 4.x (o compilador `csc.exe` já vem com o Windows) e, para o instalador, o [Inno Setup 6](https://jrsoftware.org/isinfo.php).
+
+Gerar o executável em `bin\`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Iniciar.ps1 -BuildOnly
+```
+
+Na primeira compilação, o script baixa e confere, pelo SHA-256, os componentes de terceiros:
+
+- [PresentMon 2.6.0 x64](https://github.com/GameTechDev/PresentMon/releases/tag/v2.6.0), para a captura dos quadros
+- [LibreHardwareMonitor 0.9.6](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases/tag/v0.9.6), para os sensores
+- [PawnIO 2.2.0](https://github.com/namazso/PawnIO.Setup/releases/tag/2.2.0), driver de acesso aos sensores
+- Microsoft WebView2 1.0.4370.26, para a janela de configurações
+
+Gerar o instalador, depois de compilar o executável:
+
+```powershell
+cd installer
+ISCC.exe "/DAppVersion=1.5" "/DBuildDir=..\bin" ZLOverlay.iss
+```
+
+O instalador sai em `dist\`.
+
+## Licença
+
+Ainda não definida.
