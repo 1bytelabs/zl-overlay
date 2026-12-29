@@ -74,6 +74,10 @@
   .theme.on { border-color:var(--accent); box-shadow:0 0 0 2px rgba(62,230,166,.2); }
   .theme b { display:block; font-size:13px; margin-bottom:8px; }
   .theme .dots span { display:inline-block; width:14px; height:14px; border-radius:50%; margin-right:4px; border:1px solid rgba(255,255,255,.15); }
+  .navinfo { padding:14px 14px 0; }
+  .navsupport { font-size:12px; color:var(--muted); cursor:pointer; padding:4px 0; user-select:none; }
+  .navsupport:hover { color:var(--accent); }
+  .navver { font-size:11px; color:#5d7286; padding-top:4px; }
   .navstartup { margin-top:auto; display:flex; align-items:center; gap:10px; padding:12px 14px; font-size:13px; color:var(--muted); cursor:pointer; border-top:1px solid var(--line); user-select:none; }
   .navstartup i { width:17px; height:17px; border-radius:6px; border:1.5px solid #3c5268; background:var(--field); flex:none; }
   .navstartup i.on { background:linear-gradient(135deg,var(--accent),var(--accent2)); border-color:transparent; }
@@ -124,6 +128,44 @@
   .about .ver { color:var(--muted); font-size:12px; }
   .about p { color:#c9d6e0; font-size:13px; line-height:1.6; margin:12px auto 0; max-width:440px; }
   .links { display:flex; justify-content:center; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  .upd { display:flex; flex-direction:column; align-items:center; gap:8px; margin-top:14px; }
+  .sobre-head { display:flex; align-items:center; gap:20px; padding:22px 24px; text-align:left; }
+  .sobre-head > img { width:96px; height:96px; flex:none; border-radius:24px; box-shadow:0 10px 30px rgba(62,230,166,.25); }
+  .sobre-title { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .sobre-title h2 { margin:0; font-size:26px; font-weight:800; }
+  .badge { font-size:12px; color:var(--muted); background:#16232f; border:1px solid #2d4056; border-radius:999px; padding:3px 10px; }
+  .sobre-head p { color:#c9d6e0; font-size:13px; line-height:1.5; margin:8px 0 0; }
+  .sobre-upd { margin-top:14px; padding:16px 20px; }
+  .upd-row { display:flex; align-items:center; gap:14px; }
+  .upd-ico { width:40px; height:40px; border-radius:10px; background:#1c2b3a; display:grid; place-items:center; color:var(--accent); font-size:18px; flex:none; }
+  .upd-txt { flex:1; display:flex; flex-direction:column; gap:2px; }
+  .upd-txt b { font-size:14px; }
+  .sobre-upd .upd { align-items:flex-start; margin-top:12px; }
+  .pill[hidden] { display:none; }
+  .upd-toggle { display:flex; align-items:center; gap:12px; margin-top:14px; padding-top:14px; border-top:1px solid #1e2d3d; cursor:pointer; user-select:none; }
+  .upd-toggle b { display:block; font-size:13px; font-weight:600; }
+  .upd-toggle span { display:block; font-size:11px; color:var(--muted); margin-top:2px; }
+  .switch { width:38px; height:22px; border-radius:999px; background:#2a3a4d; position:relative; flex:none; transition:.15s; }
+  .switch::after { content:""; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:#dfe8f0; transition:.15s; }
+  .switch.on { background:linear-gradient(135deg,var(--accent),var(--accent2)); }
+  .switch.on::after { left:19px; background:#06110d; }
+  body.sobre-on #previewPane { display:none; }
+  body.sobre-on .body { grid-template-columns:200px 1fr; }
+  body.sobre-on #sobre { max-width:760px; }
+  .sobre-links { display:grid; grid-template-columns:repeat(auto-fit,minmax(0,1fr)); gap:12px; margin-top:14px; }
+  .sobre-links .sl { min-width:0; padding:12px 12px; gap:10px; }
+  .sobre-links .sl b { white-space:nowrap; }
+  .sobre-links .sl span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sl { display:flex; align-items:center; gap:12px; padding:14px 16px; border:1px solid #2d4056; background:#142030; border-radius:14px; color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
+  .sl:hover { background:#18283a; }
+  .sl.pri { border-color:var(--accent); }
+  .sl b { display:block; font-size:13px; }
+  .sl span { display:block; font-size:11px; color:var(--muted); margin-top:2px; }
+  .sl .ico { width:34px; height:34px; border-radius:9px; background:#1c2b3a; display:grid; place-items:center; flex:none; color:var(--accent); font-size:16px; }
+  .sobre-foot { text-align:center; margin-top:18px; font-size:11px; color:var(--muted); }
+  .updMsg { font-size:12px; color:var(--muted); min-height:16px; }
+  .updMsg.ok { color:var(--accent); }
+  .updMsg.new { color:#ffd23f; font-weight:700; }
   .pill { height:38px; padding:0 18px; display:inline-flex; align-items:center; gap:10px; border-radius:999px; font:inherit; font-size:13px; font-weight:600; border:1px solid #2d4056; background:#152334; color:var(--ink); cursor:pointer; }
   .pill.pri { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#06110d; border-color:transparent; }
   .foot { margin-top:18px; font-size:11px; color:var(--muted); }
@@ -153,6 +195,10 @@
       <button data-tab="janelas"><i></i><span>Janelas<br>monitoradas</span></button>
       
       <button data-tab="sobre"><i></i>Sobre</button>
+      <div class="navinfo">
+        <div class="navsupport" data-open="apoio">♡ Apoiar o projeto</div>
+        <div class="navver">ZL Overlay · versão 1.6</div>
+      </div>
     </nav>
 
     <div class="pane">
@@ -313,23 +359,37 @@
 
       <!-- SOBRE -->
       <section class="page" id="sobre">
-        <h3>Sobre</h3>
-        <div class="card about">
+        <div class="card about sobre-head">
           <img src="img/icon.png" alt="Ícone do ZL Overlay">
-          <h2>ZL <span>Overlay</span></h2>
-          <div class="ver">Versão 1.0.0</div>
-          <p>Monitor de FPS, tempo de quadro e hardware para quem joga e quem testa. Feito pela 1Byte Labs.</p>
-          <div class="links">
-            <button class="pill" data-open="site"><img src="img/1byte-labs.svg" alt="" style="height:26px;width:26px;display:block;box-shadow:none;border-radius:0">1bytelabs.com.br</button>
-            <button class="pill pri" data-open="apoio">♡ Apoiar o projeto</button>
-            <button class="pill" data-open="licencas">Licenças</button>
+          <div>
+            <div class="sobre-title"><h2>ZL <span>Overlay</span></h2><span class="badge">Versão 1.6</span></div>
+            <p>Monitor de FPS, tempo de quadro e hardware para quem joga e quem testa.</p>
           </div>
-          <div class="foot">Um produto 1Byte Labs · gratuito e de código aberto</div>
         </div>
+        <div class="card sobre-upd">
+          <div class="upd-row">
+            <div class="upd-ico">↻</div>
+            <div class="upd-txt"><b>Atualizações</b><span class="updMsg" id="updMsg">Você está usando a versão 1.6.</span></div>
+            <button class="pill" id="updBtn">Procurar atualização</button>
+          </div>
+          <div class="upd">
+            <button class="pill pri" id="updGo" hidden>Atualizar agora</button>
+          </div>
+          <div class="upd-toggle" id="autoUpd">
+            <div class="switch" id="autoSwitch"></div>
+            <div><b>Procurar ao abrir o programa</b><span>Só avisa; nada é instalado sem você mandar.</span></div>
+          </div>
+        </div>
+        <div class="sobre-links">
+          <button class="sl" data-open="site"><img src="img/1byte-labs.svg" alt="" style="height:30px;width:30px;display:block;box-shadow:none;border-radius:0"><div><b>Site</b><span>1bytelabs.com.br</span></div></button>
+          <button class="sl pri" data-open="apoio"><div class="ico">♡</div><div><b>Apoiar</b><span>Ajude o projeto</span></div></button>
+          <button class="sl" data-open="licencas"><div class="ico">≡</div><div><b>Licenças</b><span>Componentes</span></div></button>
+        </div>
+        <div class="sobre-foot">Um produto 1Byte Labs · gratuito e de código aberto</div>
       </section>
     </div>
 
-    <div class="pane" style="padding:0">
+    <div class="pane" id="previewPane" style="padding:0">
       <div class="scene" id="scene" style="margin:18px 18px 0 0">
         <img id="logo" src="img/icon.png" alt="" style="position:absolute;top:10px;right:12px;display:block;z-index:4;object-fit:contain;width:56px;height:56px">
         <div class="mini" id="mini">
@@ -368,6 +428,8 @@
       document.querySelectorAll('.page').forEach(function (p) { p.classList.remove('on'); });
       btn.classList.add('on');
       document.getElementById(btn.dataset.tab).classList.add('on');
+      // Na aba Sobre o painel de prévia some e a aba ocupa a largura toda
+      document.body.classList.toggle('sobre-on', btn.dataset.tab === 'sobre');
     });
   });
 
@@ -946,6 +1008,42 @@
       l.style.display = aberta ? 'none' : 'block';
       b.textContent = aberta ? 'Adicionar janela ▾' : 'Fechar lista ▴';
     });
+  });
+
+  // Verificação de atualização: o programa responde por zlUpdate(info).
+  // info.state: 'checking' | 'latest' | 'available' | 'error'
+  var UPD_CURRENT = '1.6';
+  var updLatest = null;
+  function setUpdate(info) {
+    var msg = document.getElementById('updMsg'), go = document.getElementById('updGo'), btn = document.getElementById('updBtn');
+    msg.className = 'updMsg'; go.hidden = true; btn.disabled = false;
+    if (info.state === 'checking') { msg.textContent = 'Verificando…'; btn.disabled = true; }
+    else if (info.state === 'latest') { msg.textContent = 'Você já tem a versão mais recente (' + UPD_CURRENT + ').'; msg.classList.add('ok'); }
+    else if (info.state === 'available') {
+      updLatest = info;
+      msg.textContent = 'Nova versão disponível: ' + info.version + ' (você tem ' + UPD_CURRENT + ').';
+      msg.classList.add('new'); go.hidden = false;
+    }
+    else { msg.textContent = 'Não foi possível verificar agora. Confira sua conexão.'; }
+  }
+  window.zlUpdate = setUpdate;
+  // Procurar ao abrir: o programa informa o valor salvo (zlInit) e a página envia a troca
+  function setAutoUpdate(on) { document.getElementById('autoSwitch').classList.toggle('on', !!on); }
+  window.zlSetAutoUpdate = setAutoUpdate;
+  document.getElementById('autoUpd').addEventListener('click', function () {
+    var on = !document.getElementById('autoSwitch').classList.contains('on');
+    setAutoUpdate(on);
+    if (window.chrome && window.chrome.webview) post('autoUpdate', { on: on });
+  });
+  document.getElementById('updBtn').addEventListener('click', function () {
+    setUpdate({ state: 'checking' });
+    if (window.chrome && window.chrome.webview) { post('checkUpdate', {}); return; }
+    // Prévia sem programa: simula uma versão nova para mostrar como fica
+    setTimeout(function () { setUpdate({ state: 'available', version: '1.6', url: '' }); }, 900);
+  });
+  document.getElementById('updGo').addEventListener('click', function () {
+    if (window.chrome && window.chrome.webview) { post('installUpdate', { url: updLatest && updLatest.url }); }
+    else if (typeof zlToast === 'function') { zlToast('Na prévia, a atualização não é instalada.', false); }
   });
 
   placeMini();

@@ -40,6 +40,9 @@ public sealed class OverlaySettings
     public bool ShowEverywhere;
     // Mostra o resultado do benchmark no overlay (botão "Ocultar resultado do overlay")
     public bool ShowBench = true;
+    // Procurar atualizações ao abrir o programa (desligado por padrão; no máximo uma consulta por dia)
+    public bool AutoUpdate = false;
+    public DateTime LastUpdateCheck = DateTime.MinValue;
     public Keys VisibilityKey = Keys.Control | Keys.Alt | Keys.F10;
     public Keys BenchmarkKey = Keys.Control | Keys.Alt | Keys.F9;
     public Metric Metrics = Metric.Fps | Metric.FrameTime | Metric.Graph | Metric.Average | Metric.Low |

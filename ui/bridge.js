@@ -83,6 +83,7 @@ var currentTheme = 'ZL Verde';
 
 // Recebe a configuração salva e preenche todos os controles
 function zlInit(c) {
+  if (typeof c.autoUpdate === 'boolean' && window.zlSetAutoUpdate) window.zlSetAutoUpdate(c.autoUpdate);
   Object.keys(c.checked || {}).forEach(function (k) {
     var p = k.split('.');
     setCard(p[0], p[1], c.checked[k]);

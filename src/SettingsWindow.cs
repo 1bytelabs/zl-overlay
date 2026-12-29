@@ -4,7 +4,9 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
@@ -34,7 +36,8 @@ internal sealed class SettingsWindow : Form
     };
 
     private readonly WebView2 web = new WebView2 { Dock = DockStyle.Fill };
-    private readonly OverlaySettings settings;
+    // Cópia das configurações salvas: é atualizada ao aplicar ou ao trocar as opções de atualização
+    private OverlaySettings settings;
     private readonly Func<OverlaySettings, bool, string> apply;
     private readonly Benchmark benchmark;
     private readonly JavaScriptSerializer json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
@@ -150,6 +153,17 @@ internal sealed class SettingsWindow : Form
             case "ready":
                 ready = true;
                 SendInit();
+                // Procurar ao abrir: só se a pessoa marcou e a última consulta foi há mais de um dia
+                if (settings.AutoUpdate && DateTime.Now - settings.LastUpdateCheck >= TimeSpan.FromHours(24))
+                    CheckForUpdate();
+                break;
+            case "autoUpdate":
+                {
+                    var s = settings.Copy();
+                    s.AutoUpdate = data != null && data["on"] is bool && (bool)data["on"];
+                    s.Save();
+                    settings = s;
+                }
                 break;
             case "apply":
                 Apply(data);
@@ -186,7 +200,65 @@ internal sealed class SettingsWindow : Form
             case "close":
                 Close();
                 break;
+            case "checkUpdate":
+                CheckForUpdate();
+                break;
+            case "installUpdate":
+                // Por enquanto só abre a página da release; o download automático fica para depois.
+                try { System.Diagnostics.Process.Start(ReleasesPage); } catch (Exception) { }
+                break;
         }
+    }
+
+    // Versão instalada e endereço da última release (repositório público 1bytelabs/zl-overlay)
+    public const string AppVersion = "1.6";
+    private const string ReleasesApi = "https://api.github.com/repos/1bytelabs/zl-overlay/releases/latest";
+    private const string ReleasesPage = "https://github.com/1bytelabs/zl-overlay/releases/latest";
+
+    // Consulta a última release em segundo plano e mostra o resultado na aba Sobre
+    private void CheckForUpdate()
+    {
+        PostUpdate("checking", null, null);
+        Task.Run(() =>
+        {
+            string state = "error", version = null, url = null;
+            try
+            {
+                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                var request = (HttpWebRequest)WebRequest.Create(ReleasesApi);
+                request.UserAgent = "ZLOverlay/" + AppVersion;
+                request.Accept = "application/vnd.github+json";
+                request.Timeout = 8000;
+                string body;
+                using (var response = (HttpWebResponse)request.GetResponse())
+                using (var reader = new StreamReader(response.GetResponseStream()))
+                    body = reader.ReadToEnd();
+                var release = json.Deserialize<Dictionary<string, object>>(body);
+                string tag = ((release["tag_name"] as string) ?? "").TrimStart('v', 'V');
+                Version latest;
+                if (!Version.TryParse(tag, out latest)) throw new FormatException("versão inválida: " + tag);
+                if (latest > new Version(AppVersion)) { state = "available"; version = tag; url = ReleasesPage; }
+                else state = "latest";
+            }
+            catch (Exception)
+            {
+                state = "error";
+            }
+            // Volta para a thread da janela: marca a hora da consulta e atualiza a tela
+            BeginInvoke((Action)(() =>
+            {
+                var s = settings.Copy();
+                s.LastUpdateCheck = DateTime.Now;
+                s.Save();
+                settings = s;
+                PostUpdate(state, version, url);
+            }));
+        });
+    }
+
+    private void PostUpdate(string state, string version, string url)
+    {
+        Post("zlUpdate", (object)new Dictionary<string, object> { { "state", state }, { "version", version ?? "" }, { "url", url ?? "" } });
     }
 
     private void Apply(Dictionary<string, object> data)
@@ -197,6 +269,8 @@ internal sealed class SettingsWindow : Form
         if (error == null)
         {
             startupValue = startup;
+            // A cópia da janela acompanha o que foi aplicado, para gravações seguintes não desfazerem nada
+            settings = candidate.Copy();
             SetBorderColor(candidate.TitleColor);
         }
         Post("zlToast", error ?? "Configurações aplicadas.", error == null);
@@ -275,7 +349,7 @@ internal sealed class SettingsWindow : Form
             { "logoMode", settings.LogoMode }, { "logoW", settings.LogoWidth }, { "logoH", settings.LogoHeight },
             { "logoData", LogoDataUrl() }, { "logoName", settings.LogoPath == "" ? "" : Path.GetFileName(settings.LogoPath) },
             { "hotVis", KeyText(settings.VisibilityKey) }, { "hotBench", KeyText(settings.BenchmarkKey) },
-            { "benchOn", settings.ShowBench }, { "windows", settings.Windows }, { "everywhere", settings.ShowEverywhere },
+            { "benchOn", settings.ShowBench }, { "windows", settings.Windows }, { "everywhere", settings.ShowEverywhere }, { "autoUpdate", settings.AutoUpdate },
             { "startup", startupValue }, { "history", HistoryList() }
         };
         Post("zlInit", cfg);
