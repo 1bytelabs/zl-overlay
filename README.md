@@ -30,6 +30,7 @@ Os dois atalhos podem ser trocados nas configurações do programa.
 - **Gráfico de tempo de quadro:** a linha mostra o tempo de quadro médio, e os picos aparecem como triângulos.
 - **Benchmark:** mede FPS médio e 1% low pela duração escolhida, com histórico das medições. Dá para exportar o histórico em CSV.
 - **Aparência:** posição, margens, tamanho e peso do texto, cores, temas e logotipo próprio. Temperatura em Celsius ou Fahrenheit.
+- **Idiomas:** português, inglês e espanhol. Escolha na aba Temas; a janela, o menu da bandeja e os textos do overlay mudam junto.
 - **Inicialização com o Windows:** opcional, nas configurações do programa.
 
 ## Limitação conhecida: tela cheia exclusiva
