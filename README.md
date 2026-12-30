@@ -65,4 +65,4 @@ O instalador sai em `dist\`.
 
 ## Licença
 
-Ainda não definida.
+MIT. Veja o arquivo [LICENSE](LICENSE). Os componentes de terceiros mantêm as licenças próprias, listadas na aba Licenças do programa.
