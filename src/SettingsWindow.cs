@@ -168,6 +168,21 @@ internal sealed class SettingsWindow : Form
             case "apply":
                 Apply(data);
                 break;
+            case "lang":
+                {
+                    // Troca só o idioma: usa o mesmo caminho de salvar do Aplicar e atualiza a bandeja
+                    var s = settings.Copy();
+                    s.Language = Loc.Normalize((string)data["lang"]);
+                    string error = apply(s, startupValue);
+                    if (error == null)
+                    {
+                        settings = s.Copy();
+                        Loc.Lang = s.Language;
+                        Post("zlLang", s.Language);
+                    }
+                    else Post("zlToast", error, false);
+                }
+                break;
             case "themeColor":
                 SetBorderColor((string)data["color"]);
                 break;
@@ -211,7 +226,7 @@ internal sealed class SettingsWindow : Form
     }
 
     // Versão instalada e endereço da última release (repositório público 1bytelabs/zl-overlay)
-    public const string AppVersion = "1.6";
+    public const string AppVersion = "1.7";
     private const string ReleasesApi = "https://api.github.com/repos/1bytelabs/zl-overlay/releases/latest";
     private const string ReleasesPage = "https://github.com/1bytelabs/zl-overlay/releases/latest";
 
@@ -273,7 +288,7 @@ internal sealed class SettingsWindow : Form
             settings = candidate.Copy();
             SetBorderColor(candidate.TitleColor);
         }
-        Post("zlToast", error ?? "Configurações aplicadas.", error == null);
+        Post("zlToast", error ?? Loc.T("Configurações aplicadas."), error == null);
     }
 
     // Converte o que a página mandou em configurações do programa
@@ -349,7 +364,7 @@ internal sealed class SettingsWindow : Form
             { "logoMode", settings.LogoMode }, { "logoW", settings.LogoWidth }, { "logoH", settings.LogoHeight },
             { "logoData", LogoDataUrl() }, { "logoName", settings.LogoPath == "" ? "" : Path.GetFileName(settings.LogoPath) },
             { "hotVis", KeyText(settings.VisibilityKey) }, { "hotBench", KeyText(settings.BenchmarkKey) },
-            { "benchOn", settings.ShowBench }, { "windows", settings.Windows }, { "everywhere", settings.ShowEverywhere }, { "autoUpdate", settings.AutoUpdate },
+            { "benchOn", settings.ShowBench }, { "windows", settings.Windows }, { "everywhere", settings.ShowEverywhere }, { "autoUpdate", settings.AutoUpdate }, { "lang", Loc.Normalize(settings.Language) },
             { "startup", startupValue }, { "history", HistoryList() }
         };
         Post("zlInit", cfg);
@@ -405,7 +420,7 @@ internal sealed class SettingsWindow : Form
     {
         var picked = new HashSet<int>(((object[])data["rounds"]).Select(value => Convert.ToInt32(value)));
         var rounds = benchmark.History();
-        var rows = new List<string> { "Rodada;Jogo;Média FPS;Máx. FPS;1% low;0,1% low;Pico CPU GHz;Pico GPU GHz" };
+        var rows = new List<string> { Loc.T("Rodada;Jogo;Média FPS;Máx. FPS;1% low;0,1% low;Pico CPU GHz;Pico GPU GHz") };
         for (int i = 0; i < rounds.Count; i++)
         {
             if (!picked.Contains(i + 1)) continue;
@@ -420,14 +435,14 @@ internal sealed class SettingsWindow : Form
         }
         if (rows.Count == 1)
         {
-            Post("zlToast", "Marque ao menos uma rodada para exportar.", false);
+            Post("zlToast", Loc.T("Marque ao menos uma rodada para exportar."), false);
             return;
         }
         using (var dialog = new SaveFileDialog { Filter = "CSV (*.csv)|*.csv", FileName = "benchmark-zl-overlay.csv", Title = "Exportar histórico" })
         {
             if (dialog.ShowDialog(this) != DialogResult.OK) return;
             File.WriteAllLines(dialog.FileName, rows, System.Text.Encoding.UTF8);
-            Post("zlToast", "Exportado: " + Path.GetFileName(dialog.FileName), true);
+            Post("zlToast", Loc.T("Exportado:") + " " + Path.GetFileName(dialog.FileName), true);
         }
     }
 

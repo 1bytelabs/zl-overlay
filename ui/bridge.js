@@ -83,6 +83,8 @@ var currentTheme = 'ZL Verde';
 
 // Recebe a configuração salva e preenche todos os controles
 function zlInit(c) {
+  // Idioma salvo no programa: traduz a página antes de mostrar os valores
+  if (c.lang && window.zlApplyLang) window.zlApplyLang(c.lang);
   if (typeof c.autoUpdate === 'boolean' && window.zlSetAutoUpdate) window.zlSetAutoUpdate(c.autoUpdate);
   Object.keys(c.checked || {}).forEach(function (k) {
     var p = k.split('.');

@@ -2,9 +2,9 @@
 ; Baseado em Marca_ZL\Padrao_Instalador\modelo\instalador-zl.iss.
 ; Compile com o Inno Setup 6, depois de gerar a pasta do programa (ver README).
 #define Nome     "ZL Overlay"
-#define Versao   "1.6"
+#define Versao   "1.7"
 #define Exe      "ZLOverlay.exe"
-#define Publish  "..\builds\build-1.6"   ; pasta com o programa pronto (build-1.6)
+#define Publish  "..\builds\build-1.7"   ; pasta com o programa pronto (build-1.7)
 #define Icone    "zl-overlay.ico"   ; gerado a partir da logo do programa
 #define Tamanho  "21 MB"
 ; Só se o programa abre um tipo próprio de arquivo (senão apague a linha):

@@ -197,7 +197,7 @@
       <button data-tab="sobre"><i></i>Sobre</button>
       <div class="navinfo">
         <div class="navsupport" data-open="apoio">♡ Apoiar o projeto</div>
-        <div class="navver">ZL Overlay · versão 1.6</div>
+        <div class="navver">ZL Overlay · versão 1.7</div>
       </div>
     </nav>
 
@@ -288,6 +288,13 @@
         <div class="card"><h4>Escolha um tema</h4>
           <div id="themeGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>
         </div>
+        <div class="card"><h4>Idioma</h4>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="pill" data-lang="pt">Português</button>
+            <button class="pill" data-lang="en">English</button>
+            <button class="pill" data-lang="es">Español</button>
+          </div>
+        </div>
       </section>
 
       <!-- BENCHMARK -->
@@ -362,14 +369,14 @@
         <div class="card about sobre-head">
           <img src="img/icon.png" alt="Ícone do ZL Overlay">
           <div>
-            <div class="sobre-title"><h2>ZL <span>Overlay</span></h2><span class="badge">Versão 1.6</span></div>
+            <div class="sobre-title"><h2>ZL <span>Overlay</span></h2><span class="badge">Versão 1.7</span></div>
             <p>Monitor de FPS, tempo de quadro e hardware para quem joga e quem testa.</p>
           </div>
         </div>
         <div class="card sobre-upd">
           <div class="upd-row">
             <div class="upd-ico">↻</div>
-            <div class="upd-txt"><b>Atualizações</b><span class="updMsg" id="updMsg">Você está usando a versão 1.6.</span></div>
+            <div class="upd-txt"><b>Atualizações</b><span class="updMsg" id="updMsg">Você está usando a versão 1.7.</span></div>
             <button class="pill" id="updBtn">Procurar atualização</button>
           </div>
           <div class="upd">
@@ -419,6 +426,7 @@
   </div>
 </div>
 
+<script src="i18n.js"></script>
 <script>
   // Abas
   var tabs = document.querySelectorAll('nav button');
@@ -446,12 +454,12 @@
   }
   document.getElementById('logoFile').addEventListener('change', function (e) {
     var f = e.target.files[0];
-    document.getElementById('fileName').textContent = f ? f.name : 'Nenhum arquivo escolhido';
+    document.getElementById('fileName').textContent = f ? f.name : tr('Nenhum arquivo escolhido');
     if (!f) return;
     var el = document.getElementById('logo');
     var url = URL.createObjectURL(f);
     el.onload = function () { el.style.display = 'block'; placeLogo(); };
-    el.onerror = function () { document.getElementById('fileName').textContent = 'Não foi possível carregar esta imagem'; };
+    el.onerror = function () { document.getElementById('fileName').textContent = tr('Não foi possível carregar esta imagem'); };
     logoSrc[logoMode] = url;
     el.src = url;
   });
@@ -469,8 +477,8 @@
       logoW = sq ? 56 : 168;
       logoH = 56;
       document.getElementById('fmtHint').textContent = sq
-        ? 'Quadrada: use 1024 × 1024 px.'
-        : 'Retangular: use 1200 × 400 px.';
+        ? tr('Quadrada: use 1024 × 1024 px.')
+        : tr('Retangular: use 1200 × 400 px.');
       placeLogo();
     });
   });
@@ -577,7 +585,7 @@
   // Cada caixa tem chave própria por cartão (CPU.clkmax é diferente de GPU.clkmax)
   function isOnIn(g) { return function (f) { return checked[g + '.' + f] !== false; }; }
   // Cada item (rótulo + valor) fica junto; quando a largura aperta, o item inteiro desce de linha
-  function it(v) { return '<span class="it">' + tempUnit(v) + '</span>'; }
+  function it(v) { return '<span class="it">' + tempUnit(tr(v)) + '</span>'; }
   // Converte as temperaturas de °C para °F quando a unidade escolhida for F
   function tempUnit(s) {
     if (state.unit !== 'F') return s;
@@ -650,7 +658,7 @@
     // API gráfica fica nas informações, abaixo da VRAM, e não na linha do desempenho
     if (d.indexOf('api') >= 0) h += '<div class="grp"><span class="k it">API</span>' + it(VAL.api) + '</div>';
     var sys = FIELDS['Sistema e tela'].filter(isOnIn('Sistema e tela'));
-    if (sys.length) h += '<div class="grp"><span class="k it">SISTEMA</span>' + sys.map(function (f) { return it(VAL[f]); }).join('') + '</div>';
+    if (sys.length) h += '<div class="grp"><span class="k it">' + tr('SISTEMA') + '</span>' + sys.map(function (f) { return it(VAL[f]); }).join('') + '</div>';
     if (benchOn) {
       var bl = FIELDS['Benchmark'].filter(isOnIn('Benchmark')).map(function (f) { return it(VAL[f]); });
       if (bl.length) h += '<div class="bench grp"><span class="k it">BENCH</span>' + bl.join('') + '</div>';
@@ -718,7 +726,7 @@
   // Atalho: clique e pressione a combinação
   document.querySelectorAll('[data-hotkey]').forEach(function (hk) {
     var original = hk.textContent;
-    hk.addEventListener('click', function () { hk.classList.add('rec'); hk.textContent = 'Pressione a combinação…'; hk.focus(); });
+    hk.addEventListener('click', function () { hk.classList.add('rec'); hk.textContent = tr('Pressione a combinação…'); hk.focus(); });
     hk.addEventListener('keydown', function (e) {
       if (!hk.classList.contains('rec')) return;
       e.preventDefault();
@@ -730,7 +738,7 @@
       if (['Control', 'Alt', 'Shift', 'Meta'].indexOf(e.key) >= 0) return;
       if (/^F([1-9]|1\d|2[0-4])$/.test(e.key)) parts.push(e.key);
       else if (e.key.length === 1) parts.push(e.key.toUpperCase());
-      else { hk.textContent = 'Use Ctrl, Alt ou F1–F24'; return; }
+      else { hk.textContent = tr('Use Ctrl, Alt ou F1–F24'); return; }
       original = parts.join('+');
       hk.textContent = original;
       hk.classList.remove('rec');
@@ -761,8 +769,8 @@
   ];
   var modal = document.getElementById('modal');
   function openModal(title, text, rows) {
-    document.getElementById('mTitle').textContent = title;
-    document.getElementById('mText').textContent = text;
+    document.getElementById('mTitle').textContent = tr(title);
+    document.getElementById('mText').textContent = tr(text);
     document.getElementById('mList').innerHTML = rows.map(function (r) { return '<div class="row"><b>' + r[0] + '</b><small>' + r[1] + '</small></div>'; }).join('');
     modal.classList.add('on');
   }
@@ -778,7 +786,7 @@
 
   document.getElementById('benchToggle').addEventListener('click', function () {
     benchOn = !benchOn;
-    this.textContent = benchOn ? 'Ocultar resultado do overlay' : 'Mostrar resultado no overlay';
+    this.textContent = benchOn ? tr('Ocultar resultado do overlay') : tr('Mostrar resultado no overlay');
     render();
   });
 
@@ -799,9 +807,9 @@
   ];
   function renderHist() {
     var box = document.getElementById('hist');
-    if (!HIST.length) { box.innerHTML = '<div class="hint" style="margin:0">Nenhuma rodada salva.</div>'; return; }
+    if (!HIST.length) { box.innerHTML = '<div class="hint" style="margin:0">' + tr('Nenhuma rodada salva.') + '</div>'; return; }
     box.innerHTML = HIST.map(function (r) {
-      return '<div class="cb hist-row"><i class="on"></i>Rodada ' + r.n + ' · ' + r.jogo + ' · Média ' + r.avg + ' · Máx. ' + r.max + ' · 1% low ' + r.low + ' · 0,1% low ' + r.low01 + '</div>';
+      return '<div class="cb hist-row"><i class="on"></i>' + tr('Rodada ' + r.n + ' · ' + r.jogo + ' · Média ' + r.avg + ' · Máx. ' + r.max + ' · 1% low ' + r.low + ' · 0,1% low ' + r.low01) + '</div>';
     }).join('');
     box.querySelectorAll('.cb').forEach(function (c) {
       c.addEventListener('click', function () { c.querySelector('i').classList.toggle('on'); });
@@ -1006,25 +1014,25 @@
       var l = document.getElementById('winList');
       var aberta = l.style.display !== 'none';
       l.style.display = aberta ? 'none' : 'block';
-      b.textContent = aberta ? 'Adicionar janela ▾' : 'Fechar lista ▴';
+      b.textContent = aberta ? tr('Adicionar janela ▾') : tr('Fechar lista ▴');
     });
   });
 
   // Verificação de atualização: o programa responde por zlUpdate(info).
   // info.state: 'checking' | 'latest' | 'available' | 'error'
-  var UPD_CURRENT = '1.6';
+  var UPD_CURRENT = '1.7';
   var updLatest = null;
   function setUpdate(info) {
     var msg = document.getElementById('updMsg'), go = document.getElementById('updGo'), btn = document.getElementById('updBtn');
     msg.className = 'updMsg'; go.hidden = true; btn.disabled = false;
-    if (info.state === 'checking') { msg.textContent = 'Verificando…'; btn.disabled = true; }
-    else if (info.state === 'latest') { msg.textContent = 'Você já tem a versão mais recente (' + UPD_CURRENT + ').'; msg.classList.add('ok'); }
+    if (info.state === 'checking') { msg.textContent = tr('Verificando…'); btn.disabled = true; }
+    else if (info.state === 'latest') { msg.textContent = tr('Você já tem a versão mais recente') + ' (' + UPD_CURRENT + ').'; msg.classList.add('ok'); }
     else if (info.state === 'available') {
       updLatest = info;
-      msg.textContent = 'Nova versão disponível: ' + info.version + ' (você tem ' + UPD_CURRENT + ').';
+      msg.textContent = tr('Nova versão disponível:') + ' ' + info.version + ' (' + tr('você tem') + ' ' + UPD_CURRENT + ').';
       msg.classList.add('new'); go.hidden = false;
     }
-    else { msg.textContent = 'Não foi possível verificar agora. Confira sua conexão.'; }
+    else { msg.textContent = tr('Não foi possível verificar agora. Confira sua conexão.'); }
   }
   window.zlUpdate = setUpdate;
   // Procurar ao abrir: o programa informa o valor salvo (zlInit) e a página envia a troca
@@ -1039,11 +1047,18 @@
     setUpdate({ state: 'checking' });
     if (window.chrome && window.chrome.webview) { post('checkUpdate', {}); return; }
     // Prévia sem programa: simula uma versão nova para mostrar como fica
-    setTimeout(function () { setUpdate({ state: 'available', version: '1.6', url: '' }); }, 900);
+    setTimeout(function () { setUpdate({ state: 'available', version: '1.7', url: '' }); }, 900);
+  });
+  // Seletor de idioma (aba Temas): no programa, o idioma é salvo e volta confirmado pelo zlLang
+  document.querySelectorAll('[data-lang]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (window.chrome && window.chrome.webview) post('lang', { lang: b.dataset.lang });
+      else zlApplyLang(b.dataset.lang);
+    });
   });
   document.getElementById('updGo').addEventListener('click', function () {
     if (window.chrome && window.chrome.webview) { post('installUpdate', { url: updLatest && updLatest.url }); }
-    else if (typeof zlToast === 'function') { zlToast('Na prévia, a atualização não é instalada.', false); }
+    else if (typeof zlToast === 'function') { zlToast(tr('Na prévia, a atualização não é instalada.'), false); }
   });
 
   placeMini();

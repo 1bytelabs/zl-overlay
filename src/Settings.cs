@@ -32,6 +32,8 @@ public sealed class OverlaySettings
     public string TempUnit = "C";
     // Tema do programa inteiro (nome do tema escolhido)
     public string Theme = "ZL Verde";
+    // Idioma da interface e dos textos do overlay: "pt", "en" ou "es"
+    public string Language = "pt";
     // Logo: caminho de um PNG/JPG; vazio = logo ZL; "none" = sem logo
     public string LogoPath = "", LogoMode = "sq";
     public int LogoWidth = 56, LogoHeight = 56;

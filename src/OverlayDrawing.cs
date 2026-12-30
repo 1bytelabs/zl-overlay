@@ -87,17 +87,17 @@ internal static class OverlayDrawing
             {
                 if (b.Running)
                 {
-                    layout.Row("BENCHMARK", b.Paused ? "Pausado" : Format(Math.Ceiling(b.Remaining), "0", " s"));
+                    layout.Row("BENCHMARK", b.Paused ? Loc.T("Pausado") : Format(Math.Ceiling(b.Remaining), "0", " s"));
                     layout.Progress(b.Progress);
                 }
                 else
                 {
-                    layout.Row("BENCHMARK", Enabled(settings, Metric.Average, "Média " + Format(b.Current.Average, "0", " FPS")),
-                        Enabled(settings, Metric.Max, "Máx. " + Format(b.Current.Max, "0", "")),
+                    layout.Row("BENCHMARK", Enabled(settings, Metric.Average, Loc.T("Média") + " " + Format(b.Current.Average, "0", " FPS")),
+                        Enabled(settings, Metric.Max, Loc.T("Máx.") + " " + Format(b.Current.Max, "0", "")),
                         Enabled(settings, Metric.Low, "1% low " + Format(b.Current.Low, "0", " FPS")),
                         Enabled(settings, Metric.Low01, "0,1% low " + Format(b.Current.Low01, "0", " FPS")),
-                        Enabled(settings, Metric.CpuPeak, "Pico CPU " + Clock(b.Current.CpuPeak)),
-                        Enabled(settings, Metric.GpuPeak, "Pico GPU " + Clock(b.Current.GpuPeak)));
+                        Enabled(settings, Metric.CpuPeak, Loc.T("Pico CPU") + " " + Clock(b.Current.CpuPeak)),
+                        Enabled(settings, Metric.GpuPeak, Loc.T("Pico GPU") + " " + Clock(b.Current.GpuPeak)));
                 }
             }
 
@@ -106,13 +106,13 @@ internal static class OverlayDrawing
                 Enabled(settings, Metric.CpuUse, Format(data.Cpu, "0", "%")),
                 Enabled(settings, Metric.CpuTemperature, Temp(h.CpuTemperature, settings)),
                 Enabled(settings, Metric.CpuClock, Clock(h.CpuClock)),
-                Enabled(settings, Metric.CpuLimit, "Máx. " + Clock(h.CpuLimit)),
+                Enabled(settings, Metric.CpuLimit, Loc.T("Máx.") + " " + Clock(h.CpuLimit)),
                 Enabled(settings, Metric.CpuPower, Format(h.CpuPower, "0.0", " W")));
             layout.Row("GPU", Enabled(settings, Metric.GpuName, h.GpuName ?? "—"),
                 Enabled(settings, Metric.GpuUse, Format(data.Gpu, "0", "%")),
                 Enabled(settings, Metric.GpuTemperature, Temp(h.GpuTemperature, settings)),
                 Enabled(settings, Metric.GpuClock, Clock(h.GpuClock)),
-                Enabled(settings, Metric.GpuLimit, "Máx. " + Clock(h.GpuLimit)),
+                Enabled(settings, Metric.GpuLimit, Loc.T("Máx.") + " " + Clock(h.GpuLimit)),
                 Enabled(settings, Metric.GpuPower, Format(h.GpuPower, "0.0", " W")));
             layout.Row("RAM", Enabled(settings, Metric.Ram, Memory(data.Ram, data.RamUsed, data.RamTotal)),
                 Enabled(settings, Metric.RamSpeed, Format(h.RamSpeed, "0", " MT/s")));

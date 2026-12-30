@@ -24,6 +24,7 @@ internal sealed class Overlay : Form
     private readonly NotifyIcon tray;
     private readonly Icon appIcon;
     private readonly ContextMenuStrip menu = new ContextMenuStrip();
+    private ToolStripItem miSettings, miToggle, miExit;
     private readonly uint ownPid = (uint)Process.GetCurrentProcess().Id;
     private OverlaySettings settings = OverlaySettings.Load();
     private SettingsWindow window;
@@ -66,6 +67,7 @@ internal sealed class Overlay : Form
 
     private Overlay()
     {
+        Loc.Lang = Loc.Normalize(settings.Language);
         using (Graphics graphics = Graphics.FromHwnd(IntPtr.Zero)) scale = graphics.DpiX / 96f;
         AutoScaleMode = AutoScaleMode.None;
         Text = "ZL Overlay";
@@ -75,9 +77,9 @@ internal sealed class Overlay : Form
         StartPosition = FormStartPosition.Manual;
         ClientSize = new Size((int)(settings.Width * scale), 80);
 
-        menu.Items.Add("Configurações", null, (sender, args) => OpenSettings());
-        menu.Items.Add("Mostrar / ocultar", null, (sender, args) => Toggle());
-        menu.Items.Add("Sair", null, (sender, args) => Close());
+        miSettings = menu.Items.Add(Loc.T("Configurações"), null, (sender, args) => OpenSettings());
+        miToggle = menu.Items.Add(Loc.T("Mostrar / ocultar"), null, (sender, args) => Toggle());
+        miExit = menu.Items.Add(Loc.T("Sair"), null, (sender, args) => Close());
         appIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         tray = new NotifyIcon { Icon = appIcon ?? SystemIcons.Application, Text = "ZL Overlay", ContextMenuStrip = menu, Visible = true };
         tray.DoubleClick += (sender, args) => OpenSettings();
@@ -121,7 +123,7 @@ internal sealed class Overlay : Form
     {
         uint pid = ForegroundProcess();
         if (pid == 0 || pid == ownPid) return;
-        capture.Benchmark.Start(pid, ProcessName(pid) ?? "Janela ativa", settings.Duration);
+        capture.Benchmark.Start(pid, ProcessName(pid) ?? Loc.T("Janela ativa"), settings.Duration);
         UpdateMetrics();
     }
 
@@ -152,15 +154,23 @@ internal sealed class Overlay : Form
         window.Show();
     }
 
+    // Atualiza os textos da bandeja quando o idioma muda
+    private void RefreshTrayText()
+    {
+        miSettings.Text = Loc.T("Configurações");
+        miToggle.Text = Loc.T("Mostrar / ocultar");
+        miExit.Text = Loc.T("Sair");
+    }
+
     private string ApplySettings(OverlaySettings candidate, bool startWithWindows)
     {
-        if (candidate.VisibilityKey == candidate.BenchmarkKey) return "Escolha atalhos diferentes para as duas ações.";
+        if (candidate.VisibilityKey == candidate.BenchmarkKey) return Loc.T("Escolha atalhos diferentes para as duas ações.");
         UnregisterHotKey(Handle, 1);
         UnregisterHotKey(Handle, 2);
         if (!TryRegister(1, candidate.VisibilityKey) || !TryRegister(2, candidate.BenchmarkKey))
         {
             RestoreHotkeys();
-            return "Um dos atalhos já está em uso ou é reservado pelo Windows.";
+            return Loc.T("Um dos atalhos já está em uso ou é reservado pelo Windows.");
         }
 
         bool startupChanged = false;
@@ -184,8 +194,10 @@ internal sealed class Overlay : Form
                 catch (UnauthorizedAccessException) { }
             }
             RestoreHotkeys();
-            return "Não foi possível salvar as configurações. " + error.Message;
+            return Loc.T("Não foi possível salvar as configurações.") + " " + error.Message;
         }
+        Loc.Lang = Loc.Normalize(candidate.Language);
+        RefreshTrayText();
         ApplyWindowRule(ForegroundProcess());
         if (Visible) RenderOverlay();
         return null;
@@ -269,9 +281,9 @@ internal sealed class Overlay : Form
         data.Peaks = peakHistory;
         data.Graph = history;
         data.Api = pid == ownPid ? null : capture.Runtime;
-        data.Status = data.FrameTime.HasValue ? (activeName ?? "Janela ativa") :
-            capture.Status == "Aguardando quadros" && activeName != null ? "Aguardando · " + activeName : capture.Status;
-        if (exclusive) data.Status += " · Tela cheia exclusiva";
+        data.Status = data.FrameTime.HasValue ? (activeName ?? Loc.T("Janela ativa")) :
+            capture.Status == "Aguardando quadros" && activeName != null ? Loc.T("Aguardando") + " · " + activeName : Loc.T(capture.Status);
+        if (exclusive) data.Status += " · " + Loc.T("Tela cheia exclusiva");
 
         if (ticks++ % 4 == 0)
         {
