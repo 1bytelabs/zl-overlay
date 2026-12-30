@@ -66,3 +66,6 @@ O instalador sai em `dist\`.
 ## Licença
 
 MIT. Veja o arquivo [LICENSE](LICENSE). Os componentes de terceiros mantêm as licenças próprias, listadas na aba Licenças do programa.
+
+## Nome e logo
+O nome "ZL Overlay", a logo ZO e a marca 1Byte Labs pertencem à 1Byte Labs e **não fazem parte da licença MIT**. O código pode ser usado, modificado e distribuído conforme a licença, mas uma versão modificada precisa usar outro nome e outra logo, sem dar a entender que é oficial. Compartilhar o instalador oficial, sem alterações, é permitido.
