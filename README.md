@@ -1,10 +1,42 @@
-<p align="center"><img src="./assets/zl-overlay-cover.png" alt="ZL Overlay — 1Byte Labs" width="100%" /></p>
+<div align="center">
 
-# ZL Overlay
+<picture><source media="(max-width: 600px)" srcset="assets/readme/banner-m.svg"><img src="assets/readme/banner.svg" width="100%" alt="ZL OVERLAY — 1Byte Labs" /></picture>
 
 Monitor de desempenho para jogos no Windows. Mostra FPS, tempo de quadro, CPU, GPU, memória e VRAM sobre o jogo, com benchmark e histórico das medições.
 
 Aplicativo da [1Byte Labs](https://github.com/1bytelabs).
+
+<a href="https://github.com/1bytelabs/zl-overlay/releases/latest"><img src="assets/readme/baixar.svg" width="200" alt="Baixar o instalador" /></a>
+<a href="https://livepix.gg/1bytelabs"><img src="assets/readme/apoiar.svg" width="200" alt="Apoiar o projeto" /></a>
+<a href="https://1bytelabs.com.br"><img src="assets/readme/site.svg" width="200" alt="1bytelabs.com.br" /></a>
+
+<picture><source media="(max-width: 600px)" srcset="assets/readme/t-recursos-m.svg"><img src="assets/readme/t-recursos.svg" width="100%" alt="Recursos" /></picture>
+
+</div>
+
+- **Detecção automática de jogos:** o programa reconhece aplicativos que apresentam quadros por DirectX, Vulkan ou OpenGL. Não é preciso adicionar cada jogo à mão.
+- **Janelas monitoradas:** para aplicativos que não são detectados, escolha a janela na lista de janelas abertas. Você pode mostrar o overlay em todas as janelas ou só nas escolhidas.
+- **Gráfico de tempo de quadro:** a linha mostra o tempo de quadro médio, e os picos aparecem como triângulos.
+- **Benchmark:** mede FPS médio e 1% low pela duração escolhida, com histórico das medições. Dá para exportar o histórico em CSV.
+- **Aparência:** posição, margens, tamanho e peso do texto, cores, temas e logotipo próprio. Temperatura em Celsius ou Fahrenheit.
+- **Idiomas:** português, inglês e espanhol. Escolha na aba Temas; a janela, o menu da bandeja e os textos do overlay mudam junto.
+- **Inicialização com o Windows:** opcional, nas configurações do programa.
+
+<div align="center">
+
+<picture><source media="(max-width: 600px)" srcset="assets/readme/t-telas-m.svg"><img src="assets/readme/t-telas.svg" width="100%" alt="Telas" /></picture>
+
+<img src="assets/metricas-moldura.png" width="100%" alt="Métricas" />
+
+<sub>Métricas</sub>
+
+<img src="assets/aparencia-moldura.png" width="100%" alt="Aparência" />
+
+<sub>Aparência</sub>
+
+<picture><source media="(max-width: 600px)" srcset="assets/readme/t-mais-m.svg"><img src="assets/readme/t-mais.svg" width="100%" alt="Mais informações" /></picture>
+
+</div>
 
 ## Instalação
 
@@ -22,16 +54,6 @@ O programa fica na bandeja do Windows. O botão de fechar (X) da janela de confi
 | **Ctrl + Alt + F9** | Iniciar o benchmark |
 
 Os dois atalhos podem ser trocados nas configurações do programa.
-
-## Recursos
-
-- **Detecção automática de jogos:** o programa reconhece aplicativos que apresentam quadros por DirectX, Vulkan ou OpenGL. Não é preciso adicionar cada jogo à mão.
-- **Janelas monitoradas:** para aplicativos que não são detectados, escolha a janela na lista de janelas abertas. Você pode mostrar o overlay em todas as janelas ou só nas escolhidas.
-- **Gráfico de tempo de quadro:** a linha mostra o tempo de quadro médio, e os picos aparecem como triângulos.
-- **Benchmark:** mede FPS médio e 1% low pela duração escolhida, com histórico das medições. Dá para exportar o histórico em CSV.
-- **Aparência:** posição, margens, tamanho e peso do texto, cores, temas e logotipo próprio. Temperatura em Celsius ou Fahrenheit.
-- **Idiomas:** português, inglês e espanhol. Escolha na aba Temas; a janela, o menu da bandeja e os textos do overlay mudam junto.
-- **Inicialização com o Windows:** opcional, nas configurações do programa.
 
 ## Limitação conhecida: tela cheia exclusiva
 
