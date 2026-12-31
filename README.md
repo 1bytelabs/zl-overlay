@@ -8,7 +8,7 @@ Aplicativo da [1Byte Labs](https://github.com/1bytelabs).
 
 <a href="https://github.com/1bytelabs/zl-overlay/releases/latest"><img src="assets/readme/baixar.svg" width="200" alt="Baixar o instalador" /></a>
 <a href="https://livepix.gg/1bytelabs"><img src="assets/readme/apoiar.svg" width="200" alt="Apoiar o projeto" /></a>
-<a href="https://1bytelabs.com.br"><img src="assets/readme/site.svg" width="200" alt="1bytelabs.com.br" /></a>
+<a href="https://www.youtube.com/@1bytelabs"><img src="assets/readme/youtube.svg" width="200" alt="YouTube da 1Byte Labs" /></a>
 
 <picture><source media="(max-width: 600px)" srcset="assets/readme/t-recursos-m.svg"><img src="assets/readme/t-recursos.svg" width="100%" alt="Recursos" /></picture>
 
@@ -63,10 +63,10 @@ Em tela cheia exclusiva, o jogo pode ficar acima do overlay, e o painel não apa
 
 Requisitos: Windows 10 ou 11 x64, .NET Framework 4.x (o compilador `csc.exe` já vem com o Windows) e, para o instalador, o [Inno Setup 6](https://jrsoftware.org/isinfo.php).
 
-Gerar o executável em `bin\`:
+Gerar o executável em `src\bin\`:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\Iniciar.ps1 -BuildOnly
+powershell -ExecutionPolicy Bypass -File .\src\Iniciar.ps1 -BuildOnly
 ```
 
 Na primeira compilação, o script baixa e confere, pelo SHA-256, os componentes de terceiros:
@@ -79,7 +79,7 @@ Na primeira compilação, o script baixa e confere, pelo SHA-256, os componentes
 Gerar o instalador, depois de compilar o executável:
 
 ```powershell
-cd installer
+cd src\installer
 ISCC.exe "/DAppVersion=1.5" "/DBuildDir=..\bin" ZLOverlay.iss
 ```
 

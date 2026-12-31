@@ -4,7 +4,7 @@
 #define Nome     "ZL Overlay"
 #define Versao   "1.7"
 #define Exe      "ZLOverlay.exe"
-#define Publish  "..\builds\build-1.7"   ; pasta com o programa pronto (build-1.7)
+#define Publish  "..\..\builds\build-1.7"   ; pasta com o programa pronto (build-1.7)
 #define Icone    "zl-overlay.ico"   ; gerado a partir da logo do programa
 #define Tamanho  "21 MB"
 ; Só se o programa abre um tipo próprio de arquivo (senão apague a linha):
@@ -18,7 +18,7 @@ AppId={{8F3B2C71-5A9E-4D17-B6C4-2E1F7A9D0C53}
 AppPublisher=1Byte Labs
 DefaultDirName={autopf}\{#Nome}
 DefaultGroupName={#Nome}
-OutputDir=..\dist
+OutputDir=..\..\dist
 OutputBaseFilename={#StringChange(Nome, " ", "")}-Setup-{#Versao}
 SetupIconFile={#Icone}
 UninstallDisplayIcon={app}\{#Exe}

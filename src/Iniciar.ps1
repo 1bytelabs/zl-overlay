@@ -1,7 +1,7 @@
 param([switch]$InstallPresentMon, [switch]$BuildOnly, [switch]$Admin, [switch]$Standard, [switch]$Setup)
 
 $ErrorActionPreference = 'Stop'
-$source = Join-Path $PSScriptRoot 'src'
+$source = Join-Path $PSScriptRoot 'app'
 $bin = Join-Path $PSScriptRoot 'bin'
 $sensors = Join-Path $bin 'sensors'
 $library = Join-Path $sensors 'LibreHardwareMonitorLib.dll'
