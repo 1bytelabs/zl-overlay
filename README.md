@@ -12,17 +12,16 @@ Aplicativo da [1Byte Labs](https://github.com/1bytelabs).
 
 <picture><source media="(max-width: 600px)" srcset="assets/readme/t-recursos-m.svg"><img src="assets/readme/t-recursos.svg" width="100%" alt="Recursos" /></picture>
 
-</div>
+<p><img src="assets/readme/r1.svg" width="300" alt="Detecção automática de jogos: o programa reconhece aplicativos que apresentam quadros por DirectX, Vulkan ou OpenGL. Não é preciso adicionar cada jogo à mão." />
+<img src="assets/readme/r2.svg" width="300" alt="Janelas monitoradas: para aplicativos que não são detectados, escolha a janela na lista de janelas abertas. Você pode mostrar o overlay em todas as janelas ou só nas escolhidas." /></p>
 
-- **Detecção automática de jogos:** o programa reconhece aplicativos que apresentam quadros por DirectX, Vulkan ou OpenGL. Não é preciso adicionar cada jogo à mão.
-- **Janelas monitoradas:** para aplicativos que não são detectados, escolha a janela na lista de janelas abertas. Você pode mostrar o overlay em todas as janelas ou só nas escolhidas.
-- **Gráfico de tempo de quadro:** a linha mostra o tempo de quadro médio, e os picos aparecem como triângulos.
-- **Benchmark:** mede FPS médio e 1% low pela duração escolhida, com histórico das medições. Dá para exportar o histórico em CSV.
-- **Aparência:** posição, margens, tamanho e peso do texto, cores, temas e logotipo próprio. Temperatura em Celsius ou Fahrenheit.
-- **Idiomas:** português, inglês e espanhol. Escolha na aba Temas; a janela, o menu da bandeja e os textos do overlay mudam junto.
-- **Inicialização com o Windows:** opcional, nas configurações do programa.
+<p><img src="assets/readme/r3.svg" width="300" alt="Gráfico de tempo de quadro: a linha mostra o tempo de quadro médio, e os picos aparecem como triângulos." />
+<img src="assets/readme/r4.svg" width="300" alt="Benchmark: mede FPS médio e 1% low pela duração escolhida, com histórico das medições. Dá para exportar o histórico em CSV." /></p>
 
-<div align="center">
+<p><img src="assets/readme/r5.svg" width="300" alt="Aparência: posição, margens, tamanho e peso do texto, cores, temas e logotipo próprio. Temperatura em Celsius ou Fahrenheit." />
+<img src="assets/readme/r6.svg" width="300" alt="Idiomas: português, inglês e espanhol. Escolha na aba Temas; a janela, o menu da bandeja e os textos do overlay mudam junto." /></p>
+
+<p><img src="assets/readme/r7.svg" width="300" alt="Inicialização com o Windows: opcional, nas configurações do programa." /></p>
 
 <picture><source media="(max-width: 600px)" srcset="assets/readme/t-telas-m.svg"><img src="assets/readme/t-telas.svg" width="100%" alt="Telas" /></picture>
 
